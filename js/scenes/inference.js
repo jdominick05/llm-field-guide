@@ -162,11 +162,12 @@
                 <button type="button" class="inf-btn" data-action="draw100">Draw 100</button>
                 <button type="button" class="inf-btn inf-btn--small" data-action="clear">Clear</button>
               </div>
-              <p class="inf-chosen" aria-live="polite">
+              <p class="inf-chosen">
                 <span class="inf-chosen-label">Last draw</span>
                 <strong class="inf-chosen-token" data-chosen-token>&mdash;</strong>
                 <span class="inf-chosen-detail" data-chosen-detail>Press &ldquo;Sample token&rdquo; to make one weighted draw.</span>
               </p>
+              <p class="inf-sr-only" data-sample-status role="status" aria-live="polite"></p>
             </div>
             <div class="inf-log-wrap">
               <span class="inf-controls-label" id="inference-log-label-${uid}">Draw log</span>
@@ -178,7 +179,8 @@
           <div class="inf-compare">
             <div class="inf-compare-head">
               <h2 class="inf-compare-title">Theory vs. 100 draws</h2>
-              <p class="inf-draw-status" data-draw-status aria-live="polite">No 100-draw experiment yet. Press &ldquo;Draw 100&rdquo;.</p>
+              <p class="inf-draw-status" data-draw-status>No 100-draw experiment yet. Press &ldquo;Draw 100&rdquo;.</p>
+              <p class="inf-sr-only" data-draw100-status role="status" aria-live="polite"></p>
             </div>
             <div class="inf-compare-grid">
               <div class="inf-compare-panel">
@@ -210,7 +212,7 @@
               Close <span aria-hidden="true">&times;</span>
             </button>
           </div>
-          <div class="inf-sheet-scroll">
+          <div class="inf-sheet-scroll" tabindex="0" aria-label="Fine print text">
             <h2 id="${ids.dialogTitle}">From scores to one token.</h2>
             <p class="inf-sheet-lede">
               The scene steers one distribution. Here is the full mechanism &mdash; and what the toy leaves out.
@@ -310,6 +312,8 @@
       theoretical: root.querySelector("[data-theoretical]"),
       observed: root.querySelector("[data-observed]"),
       drawStatus: root.querySelector("[data-draw-status]"),
+      sampleStatus: root.querySelector("[data-sample-status]"),
+      draw100Status: root.querySelector("[data-draw100-status]"),
       seedChip: root.querySelector("[data-seed-chip]"),
       reseedNote: root.querySelector("[data-reseed-note]"),
       presetBtns: root.querySelectorAll("[data-preset]"),
@@ -387,8 +391,13 @@
       var best = CANDIDATES[bestIdx].token;
       var text;
       if (c.survivors === 1) {
+        /* A single survivor is only greedy decoding when top-k itself keeps
+           one token; top-p can also cut the field down to a single token. */
         text =
-          "Only \u201c" + best + "\u201d survives, rescaled to 100% \u2014 every draw picks it. That is greedy decoding.";
+          "Only \u201c" + best + "\u201d survives, rescaled to 100% \u2014 every draw picks it. " +
+          (state.topK === 1
+            ? "That is greedy decoding."
+            : "The filters left a single survivor.");
       } else if (c.survivors === CANDIDATES.length) {
         text =
           "All 8 survive \u2014 nothing is cut, so no rescaling: the final bars are the softmax bars. Most likely: \u201c" +
@@ -563,6 +572,14 @@
       state.generated.push(CANDIDATES[idx].token);
       if (state.generated.length > 12) state.generated.shift();
       renderAll();
+      /* Announce only here, on the draw itself — renderAll also rewrites the
+         visible Last draw text on every settings change, which must stay
+         silent. The draw number keeps repeated identical draws announceable. */
+      if (el.sampleStatus) {
+        el.sampleStatus.textContent =
+          "Draw " + state.generated.length + ": sampled \u201c" + CANDIDATES[idx].token + "\u201d, " +
+          pct(c.finalProbs[idx]) + " chance per draw.";
+      }
     });
 
     draw100Btn.addEventListener("click", function () {
@@ -575,6 +592,7 @@
       state.countsStale = false;
       state.countsStaleReason = null;
       renderAll();
+      if (el.draw100Status) el.draw100Status.textContent = el.drawStatus.textContent;
     });
 
     clearBtn.addEventListener("click", function () {
@@ -584,20 +602,25 @@
       state.countsStale = false;
       state.countsStaleReason = null;
       renderAll();
+      if (el.sampleStatus) el.sampleStatus.textContent = "";
+      if (el.draw100Status) el.draw100Status.textContent = "";
     });
 
     reseedBtn.addEventListener("click", function () {
       state.seed = (state.seed + 7919) >>> 0;
       state.rng = lib.mulberry32(state.seed);
-      el.reseedNote.textContent = "Reseeded to " + state.seed + ".";
-      /* Existing Draw-100 counts belong to the previous seed now: mark them
-         stale and re-render so the observed panel says so. The draw log is
-         history and stays as it is. */
+      el.reseedNote.textContent = "Reseeded to " + state.seed + " \u2014 log and last draw cleared.";
+      /* Draws shown so far belong to the previous seed, so clear the log and
+         last choice rather than let them pass for current-seed draws.
+         Existing Draw-100 counts are kept but marked stale (previous seed). */
+      state.generated = [];
+      state.chosenIndex = -1;
       if (state.counts) {
         state.countsStale = true;
         state.countsStaleReason = "seed";
       }
       renderAll();
+      if (el.sampleStatus) el.sampleStatus.textContent = "";
     });
 
     /* Fine-print dialog: Escape and backdrop close natively with showModal;
@@ -624,7 +647,9 @@
 
     if (el.openBtn && el.dialog) {
       el.openBtn.addEventListener("click", function () {
-        lastFocus = document.activeElement;
+        /* Pass the trigger explicitly: some browsers do not focus a clicked
+           button, so document.activeElement can be <body> here. */
+        lastFocus = el.openBtn;
         if (typeof el.dialog.showModal === "function") {
           if (!el.dialog.open) el.dialog.showModal();
         } else {
