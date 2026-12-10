@@ -14,9 +14,10 @@
     "Hello, world! 42 is 100% sure?"
   ];
 
-  /* The toy tokenizer splits by UTF-16 code unit, so an emoji arrives as
-     two lone surrogate halves. Show each half as U+FFFD instead of putting
-     a lone surrogate into the DOM; valid pairs pass through untouched. */
+  /* lib.tokenize advances by code point, so an emoji is a single token and
+     passes through untouched. safeDisplay only rewrites genuinely lone
+     surrogates (say, from broken pasted text) as U+FFFD so they never
+     reach the DOM. */
   function safeDisplay(str) {
     var out = "";
     for (var i = 0; i < str.length; i++) {
@@ -58,7 +59,7 @@
 
         '<label class="tok-label" for="tok-input">Type something to chop into tokens ' +
           '<span class="tok-label-hint">(280 characters max)</span></label>' +
-        '<textarea class="tok-input" rows="2" maxlength="280" ' +
+        '<textarea class="tok-input" id="tok-input" rows="2" maxlength="280" ' +
           'aria-describedby="tok-hint"></textarea>' +
         '<p class="tok-hint" id="tok-hint">Try a long word, some numbers, or an emoji &mdash; nothing you type can break it.</p>' +
 
@@ -96,7 +97,9 @@
 
         '<p class="demo-note tok-vocab-note">Vocabulary note: the ids above come from a <strong>toy vocabulary</strong> of ' +
           '<span class="tok-vocab-count"></span> pieces built for this page, so real models will chop the same text differently. ' +
-          "Anything not in that little list &mdash; capitals, most emoji, an unusual letter &mdash; falls back to single characters with big ids (1000+), which is why an emoji shows up as two replacement glyphs here. " +
+          "This toy does not run BPE: it greedily takes the <strong>longest matching</strong> piece from that little list, " +
+          "whereas real BPE uses <strong>learned merges</strong> &mdash; pairs of pieces glued together in the order learned from frequent text. " +
+          "Anything not in that list &mdash; capitals, most emoji, an unusual letter &mdash; falls back to a single character with a big id (1000 plus its code point), so an emoji becomes one chip here, not two. " +
           "That fallback is the giveaway that a piece was not common enough to earn its own token.</p>" +
 
         '<div class="tok-explain">' +
@@ -194,11 +197,24 @@
     input.addEventListener("input", render);
 
     Array.prototype.forEach.call(exampleBtns, function (btn) {
-      btn.addEventListener("click", function () {
+      var pointerActivated = false;
+      btn.addEventListener("pointerdown", function () {
+        pointerActivated = true;
+      });
+      btn.addEventListener("pointercancel", function () {
+        pointerActivated = false;
+      });
+      btn.addEventListener("click", function (event) {
         var key = btn.getAttribute("data-example");
         input.value = key === "reset" ? DEFAULT_TEXT : EXAMPLES[Number(key)];
         render();
-        input.focus();
+        /* Pointer/touch activation leaves focus on the button, so tapping
+           an example does not summon the on-screen keyboard; keyboard
+           activation (no pointer, click detail 0) moves to the textarea. */
+        if (!pointerActivated && event.detail === 0) {
+          input.focus();
+        }
+        pointerActivated = false;
       });
     });
 
