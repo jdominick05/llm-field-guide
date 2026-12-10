@@ -82,6 +82,53 @@ export function checkHtml(html, ctx, opts = {}) {
   }
   if (demos.size === 0) errors.push("no data-demo containers found");
 
+  // Quiz content: prove the real question bank loads and is well-formed,
+  // so a silent fallback to the tiny sample set cannot pass the gate.
+  const quizMatch = html.match(
+    /<script type="application\/json" class="quiz-data">([\s\S]*?)<\/script>/
+  );
+  if (quizMatch) {
+    let questions = null;
+    try {
+      questions = JSON.parse(quizMatch[1]);
+    } catch (e) {
+      errors.push("quiz: embedded quiz-data is not valid JSON");
+    }
+    if (questions !== null) {
+      if (!Array.isArray(questions)) {
+        errors.push("quiz: quiz-data must be a JSON array");
+      } else {
+        if (questions.length < 10) {
+          errors.push(`quiz: expected at least 10 questions, found ${questions.length}`);
+        }
+        const seenQuestions = new Set();
+        questions.forEach((item, i) => {
+          const where = `quiz: question ${i + 1}`;
+          if (!item || typeof item.q !== "string" || !item.q.trim()) {
+            errors.push(`${where}: missing question text`);
+          } else if (seenQuestions.has(item.q)) {
+            errors.push(`${where}: duplicate question text`);
+          } else {
+            seenQuestions.add(item.q);
+          }
+          const options = Array.isArray(item && item.options) ? item.options : [];
+          if (options.length < 2) errors.push(`${where}: needs at least 2 options`);
+          if (options.some((o) => typeof o !== "string" || !o.trim())) {
+            errors.push(`${where}: empty option`);
+          }
+          if (!Number.isInteger(item.answer) || item.answer < 0 || item.answer >= options.length) {
+            errors.push(`${where}: answer ${item.answer} outside 0..${options.length - 1}`);
+          }
+          if (typeof item.why !== "string" || !item.why.trim()) {
+            errors.push(`${where}: missing explanation`);
+          }
+        });
+      }
+    }
+  } else if (html.includes('data-demo="quiz"')) {
+    errors.push("quiz: demo container has no embedded quiz-data");
+  }
+
   if (!/^<!doctype html>/i.test(html.trim())) errors.push("missing <!doctype html>");
   if (!/<html[^>]+lang="/.test(html)) errors.push("missing <html lang>");
   if (!/name="viewport"/.test(html)) errors.push("missing viewport meta");
@@ -190,8 +237,45 @@ function selfTest() {
 <script src="js/app.js"></script>
 </body></html>`;
 
+  const quizScript = (json) =>
+    `<script type="application/json" class="quiz-data">${json}</script>`;
+  const goodQuiz = JSON.stringify(
+    Array.from({ length: 10 }, (_, i) => ({
+      q: `Question ${i}?`,
+      options: ["a", "b"],
+      answer: i % 2,
+      why: "because"
+    }))
+  );
+
   const cases = [
     { name: "clean fixture passes", html: clean, want: null },
+    {
+      name: "valid quiz data passes",
+      html: clean.replace("</body>", quizScript(goodQuiz) + "</body>"),
+      want: null
+    },
+    {
+      name: "quiz JSON unreadable",
+      html: clean.replace("</body>", quizScript("{not json") + "</body>"),
+      want: "not valid JSON"
+    },
+    {
+      name: "quiz answer out of range",
+      html: clean.replace(
+        "</body>",
+        quizScript('[{"q":"Q?","options":["a","b"],"answer":5,"why":"w"}]') + "</body>"
+      ),
+      want: "outside 0..1"
+    },
+    {
+      name: "quiz too few questions",
+      html: clean.replace(
+        "</body>",
+        quizScript('[{"q":"Q?","options":["a","b"],"answer":0,"why":"w"}]') + "</body>"
+      ),
+      want: "at least 10 questions"
+    },
     {
       name: "duplicate id",
       html: clean.replace('<section class="chapter" id="a">', '<section class="chapter" id="a"><span id="a"></span>'),
