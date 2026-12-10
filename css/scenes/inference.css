@@ -19,6 +19,34 @@
 }
 
 /* ------------------------------------------------------------------ *
+   Hero (the one h1 for this scene; the shell owns the page chrome)
+   ------------------------------------------------------------------ */
+
+[data-scene="inference"] .inf-hero {
+  margin-bottom: 36px;
+}
+
+[data-scene="inference"] .inf-hero h1 {
+  max-width: 100%;
+  margin: 0 0 20px;
+  color: var(--ink, #161616);
+  font-family: var(--font-sans, Inter, ui-sans-serif, system-ui, sans-serif);
+  font-size: clamp(2.45rem, 4.02vw, 3.62rem);
+  font-weight: 400;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+
+[data-scene="inference"] .inf-lede {
+  max-width: 780px;
+  margin: 0;
+  color: var(--muted, #6b6b6b);
+  font-size: 18px;
+  line-height: 1.4;
+}
+
+/* ------------------------------------------------------------------ *
    Panel
    ------------------------------------------------------------------ */
 
@@ -865,6 +893,20 @@
 }
 
 @media (max-width: 640px) {
+  [data-scene="inference"] .inf-hero {
+    margin-bottom: 28px;
+  }
+
+  [data-scene="inference"] .inf-hero h1 {
+    margin-bottom: 16px;
+    font-size: clamp(2.45rem, 10.1vw, 3rem);
+  }
+
+  [data-scene="inference"] .inf-lede {
+    font-size: 16px;
+    line-height: 1.45;
+  }
+
   [data-scene="inference"] .inf-panel {
     padding: 18px 16px 16px;
   }

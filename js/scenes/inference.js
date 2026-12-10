@@ -81,11 +81,16 @@
       generated: [],
       chosenIndex: -1,
       counts: null,
-      countsStale: false
+      countsStale: false,
+      countsStaleReason: null
     };
 
     root.innerHTML = `
       <div class="inf-scene">
+        <header class="inf-hero">
+          <h1>One distribution, one draw.</h1>
+          <p class="inf-lede">A model scores every token, then sampling turns those scores into a single choice &mdash; steer the scores and watch the odds change.</p>
+        </header>
         <div class="inf-panel">
           <div class="inf-panel-bar">
             <p class="inf-prompt">
@@ -172,16 +177,16 @@
 
           <div class="inf-compare">
             <div class="inf-compare-head">
-              <h3 class="inf-compare-title">Theory vs. 100 draws</h3>
+              <h2 class="inf-compare-title">Theory vs. 100 draws</h2>
               <p class="inf-draw-status" data-draw-status aria-live="polite">No 100-draw experiment yet. Press &ldquo;Draw 100&rdquo;.</p>
             </div>
             <div class="inf-compare-grid">
               <div class="inf-compare-panel">
-                <h4 class="inf-compare-panel-title">Theoretical &mdash; final probabilities</h4>
+                <h3 class="inf-compare-panel-title">Theoretical &mdash; final probabilities</h3>
                 <div data-theoretical></div>
               </div>
               <div class="inf-compare-panel">
-                <h4 class="inf-compare-panel-title">Observed &mdash; counts in 100 draws</h4>
+                <h3 class="inf-compare-panel-title">Observed &mdash; counts in 100 draws</h3>
                 <div data-observed></div>
               </div>
             </div>
@@ -434,9 +439,13 @@
           '<p class="inf-compare-empty">No counts yet &mdash; the bars on the left are the theory. Draw 100 to get the practice.</p>';
         return;
       }
-      var staleNote = state.countsStale
-        ? '<p class="inf-stale">Settings changed since these draws &mdash; draw 100 again for a fair comparison.</p>'
-        : "";
+      var staleNote = "";
+      if (state.countsStale) {
+        staleNote =
+          state.countsStaleReason === "seed"
+            ? '<p class="inf-stale">These draws are from the previous seed &mdash; draw 100 again with the current seed for a fair comparison.</p>'
+            : '<p class="inf-stale">Settings changed since these draws &mdash; draw 100 again for a fair comparison.</p>';
+      }
       var rows = CANDIDATES.map(function (cand, i) {
         var count = state.counts[i];
         var theory = c.finalProbs[i];
@@ -463,7 +472,12 @@
       var text =
         "Drew 100: \u201c" + CANDIDATES[bestIdx].token + "\u201d came up " + state.counts[bestIdx] +
         " times (theory: " + pct(c.finalProbs[bestIdx]) + "). Counts near the percentages are expected; exact matches are luck.";
-      if (state.countsStale) text += " Settings have changed since &mdash; draw 100 again to compare fairly.";
+      if (state.countsStale) {
+        text +=
+          state.countsStaleReason === "seed"
+            ? " These draws used the previous seed \u2014 draw 100 again to compare with the current seed."
+            : " Settings have changed since \u2014 draw 100 again to compare fairly.";
+      }
       el.drawStatus.textContent = text;
     }
 
@@ -504,7 +518,10 @@
 
     function onSettingsChanged() {
       state.chosenIndex = -1;
-      if (state.counts) state.countsStale = true;
+      if (state.counts) {
+        state.countsStale = true;
+        state.countsStaleReason = "settings";
+      }
       renderAll();
     }
 
@@ -556,6 +573,7 @@
       }
       state.counts = counts;
       state.countsStale = false;
+      state.countsStaleReason = null;
       renderAll();
     });
 
@@ -564,6 +582,7 @@
       state.chosenIndex = -1;
       state.counts = null;
       state.countsStale = false;
+      state.countsStaleReason = null;
       renderAll();
     });
 
@@ -571,7 +590,14 @@
       state.seed = (state.seed + 7919) >>> 0;
       state.rng = lib.mulberry32(state.seed);
       el.reseedNote.textContent = "Reseeded to " + state.seed + ".";
-      renderControls();
+      /* Existing Draw-100 counts belong to the previous seed now: mark them
+         stale and re-render so the observed panel says so. The draw log is
+         history and stays as it is. */
+      if (state.counts) {
+        state.countsStale = true;
+        state.countsStaleReason = "seed";
+      }
+      renderAll();
     });
 
     /* Fine-print dialog: Escape and backdrop close natively with showModal;
