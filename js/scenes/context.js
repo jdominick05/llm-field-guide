@@ -3,7 +3,7 @@
  *
  * A visual-first rebuild of the KV-cache calculator from js/demos/context.js.
  * All arithmetic is computed live from LLMGuide.lib.kvCacheBytes /
- * formatBytes / formatCount; the settings (presets, the 80 GB GPU, the
+ * formatBytes / formatCount; the settings (presets, the 80 GiB GPU, the
  * precision byte counts) are illustrative, exactly as the old demo stated.
  * The full prose lives in the fine-print dialog at the bottom of this file.
  */
@@ -46,7 +46,7 @@
     var lib = window.LLMGuide.lib;
     if (!lib) {
       root.innerHTML =
-        '<div class="ctx-fallback"><h2>The cost of looking back</h2>' +
+        '<div class="ctx-fallback"><h1>The cost of looking back</h1>' +
         "<p>The shared helpers (js/lib.js) did not load, so this calculator cannot run. " +
         'Read the <a href="guide.html#context">Context and memory chapter</a> instead.</p></div>';
       return;
@@ -83,7 +83,7 @@
     root.innerHTML = `
       <div class="ctx-hero">
         <p class="ctx-eyebrow">[09] Context and memory</p>
-        <h2 class="ctx-title">Everything it knows has to fit in the window.</h2>
+        <h1 class="ctx-title">Everything it knows has to fit in the window.</h1>
         <p class="ctx-lede">
           A model has no memory of yesterday&rsquo;s conversation. Stretch the context and
           watch what looking back costs &mdash; in cached memory first, then in comparisons.
@@ -176,18 +176,18 @@
 
         <div class="ctx-meter-block">
           <div class="ctx-meter-head">
-            <span class="ctx-control-label">Share of one 80 GB GPU&rsquo;s memory</span>
+            <span class="ctx-control-label">Share of one 80 GiB GPU&rsquo;s memory</span>
             <strong class="ctx-meter-value" data-meter-value></strong>
           </div>
-          <div class="ctx-meter" data-meter role="progressbar" aria-label="KV cache size as a share of 80 GB" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+          <div class="ctx-meter" data-meter role="progressbar" aria-label="KV cache size as a share of 80 GiB" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
             <span class="ctx-meter-fill" data-meter-fill></span>
           </div>
-          <div class="ctx-meter-scale" aria-hidden="true"><span>0</span><span>80 GB</span></div>
+          <div class="ctx-meter-scale" aria-hidden="true"><span>0</span><span>80 GiB</span></div>
           <p class="ctx-meter-note" data-meter-note></p>
         </div>
 
         <div class="ctx-chart-block">
-          <h3 class="ctx-chart-title">Straight line vs. curve</h3>
+          <h2 class="ctx-chart-title">Straight line vs. curve</h2>
           <div class="ctx-legend">
             <span class="ctx-legend-item"><span class="ctx-swatch ctx-swatch--kv" aria-hidden="true"></span>KV cache size &mdash; grows linearly</span>
             <span class="ctx-legend-item"><span class="ctx-swatch ctx-swatch--pairs" aria-hidden="true"></span>Attention pairs &mdash; grows quadratically</span>
@@ -220,14 +220,14 @@
         </div>
 
         <div class="ctx-sheet-scroll">
-          <h3 class="ctx-deep-title" id="${ids.dialogTitle}">Why looking back costs memory.</h3>
+          <h2 class="ctx-deep-title" id="${ids.dialogTitle}">Why looking back costs memory.</h2>
           <p class="ctx-deep-lede">
             The calculator above is arithmetic, not a measurement. Here is the mechanism
             behind the numbers, and the places this page cuts corners.
           </p>
 
           <section class="ctx-deep-section">
-            <h4><span>[01]</span> The context window</h4>
+            <h3><span>[01]</span> The context window</h3>
             <p>
               The <strong>context window</strong> is the maximum number of tokens the model
               can attend to in one forward pass: system prompt, chat history, retrieved
@@ -239,7 +239,7 @@
           </section>
 
           <section class="ctx-deep-section">
-            <h4><span>[02]</span> The KV cache</h4>
+            <h3><span>[02]</span> The KV cache</h3>
             <p>
               Generating token by token would be absurdly wasteful if the model recomputed
               everything from scratch each step. Instead it caches, for every layer and
@@ -253,7 +253,7 @@
           </section>
 
           <section class="ctx-deep-section">
-            <h4><span>[03]</span> GQA: sharing KV heads</h4>
+            <h3><span>[03]</span> GQA: sharing KV heads</h3>
             <p>
               Many models use <strong>grouped-query attention (GQA)</strong>: several query
               heads share one stored KV head. That is why the KV-head count in the lab can be
@@ -263,7 +263,7 @@
           </section>
 
           <section class="ctx-deep-section">
-            <h4><span>[04]</span> Precision: fewer bytes per number</h4>
+            <h3><span>[04]</span> Precision: fewer bytes per number</h3>
             <p>
               Quantization stores each cached number in fewer bytes. The lab offers
               <strong>FP16</strong> (2 bytes), <strong>FP8</strong> (1 byte) and
@@ -276,7 +276,7 @@
           </section>
 
           <section class="ctx-deep-section">
-            <h4><span>[05]</span> Attention pairs grow quadratically</h4>
+            <h3><span>[05]</span> Attention pairs grow quadratically</h3>
             <p>
               Cache size is linear, but attention work is not. Each new token is compared
               with all previous ones, giving roughly <strong>context&sup2; &divide; 2</strong>
@@ -288,7 +288,7 @@
           </section>
 
           <section class="ctx-deep-section">
-            <h4><span>[06]</span> Stretching and using a long window</h4>
+            <h3><span>[06]</span> Stretching and using a long window</h3>
             <p>
               Models are trained with a certain window, then often stretched: RoPE scaling
               interpolates positional rotations so positions beyond the training range remain
@@ -309,11 +309,11 @@
           </section>
 
           <section class="ctx-deep-section">
-            <h4><span>[07]</span> What this scene simplifies</h4>
+            <h3><span>[07]</span> What this scene simplifies</h3>
             <p>
               All numbers here are <strong>illustrative arithmetic</strong> with invented
               settings. The presets set layers, KV heads and head width only; they are not
-              any real model&rsquo;s actual specs. The 80 GB meter is for scale only: a real
+              any real model&rsquo;s actual specs. The 80 GiB meter is for scale only: a real
               GPU must also hold the model weights and working activations, and the share is
               computed against 80 &times; 1024&sup3; bytes. Attention pairs are approximated
               as context&sup2; &divide; 2, ignoring layers, heads and causal detail beyond
@@ -330,7 +330,7 @@
 
           <p class="ctx-deep-more">
             <a href="guide.html#context">Read the full Context and memory chapter in the current guide <span aria-hidden="true">&rarr;</span></a>
-            <span class="ctx-deep-footnote">Presets and the 80 GB GPU are illustrative; the arithmetic is live.</span>
+            <span class="ctx-deep-footnote">Presets and the 80 GiB GPU are illustrative; the arithmetic is live.</span>
           </p>
         </div>
       </dialog>
@@ -453,12 +453,12 @@
       el.meter.setAttribute("aria-valuenow", String(Math.round(capped)));
       el.meter.setAttribute(
         "aria-valuetext",
-        fmtShare(m.share) + " of 80 GB (" + lib.formatBytes(m.kvBytes) + ")"
+        fmtShare(m.share) + " of 80 GiB (" + lib.formatBytes(m.kvBytes) + ")"
       );
       el.meterValue.textContent = fmtShare(m.share) + " · " + lib.formatBytes(m.kvBytes);
       if (m.share > 100) {
         el.meterNote.textContent =
-          "Over 100% means this cache alone would not fit in 80 GB — before model weights or anything else. That is the long-context wall.";
+          "Over 100% means this cache alone would not fit in 80 GiB — before model weights or anything else. That is the long-context wall.";
       } else {
         el.meterNote.textContent =
           "For scale only: a real GPU must also hold the model weights and working activations.";
@@ -633,6 +633,13 @@
       el.dialog.addEventListener("close", function () {
         if (el.openDeep) el.openDeep.focus();
       });
+      /* Without showModal there is no native Escape handling; add it.
+         The native modal path already closes on Escape (cancel event). */
+      if (typeof el.dialog.showModal !== "function") {
+        el.dialog.addEventListener("keydown", function (event) {
+          if (event.key === "Escape") closeDialog();
+        });
+      }
     }
 
     renderAll();

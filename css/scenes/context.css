@@ -57,7 +57,7 @@
   font-family: var(--ctx-sans);
 }
 
-[data-scene="context"] .ctx-fallback h2 {
+[data-scene="context"] .ctx-fallback h1 {
   font-family: var(--ctx-mono);
   font-weight: 400;
   letter-spacing: -0.03em;
@@ -769,7 +769,7 @@
 
 [data-scene="context"] .ctx-deep-section + .ctx-deep-section { margin-top: 24px; }
 
-[data-scene="context"] .ctx-deep-section h4 {
+[data-scene="context"] .ctx-deep-section h3 {
   display: flex;
   align-items: baseline;
   gap: 10px;
@@ -781,7 +781,7 @@
   line-height: 1.5;
 }
 
-[data-scene="context"] .ctx-deep-section h4 span {
+[data-scene="context"] .ctx-deep-section h3 span {
   color: var(--ctx-blue);
   font-size: 12px;
 }
