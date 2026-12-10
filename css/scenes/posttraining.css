@@ -1,0 +1,916 @@
+/* ==================================================================
+   Scene 07 / From base model to assistant.
+
+   A stage stepper over a black instrument panel (kept in both themes,
+   like the other scenes): four post-training stages, what signal each
+   one trains on, and a preference-choice lab at stage 3. Every
+   selector is scoped under [data-scene="posttraining"] and colours
+   come from the shared variables with fallbacks.
+   ================================================================== */
+
+[data-scene="posttraining"] {
+  --post-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+
+  display: block;
+  width: 100%;
+  max-width: 1150px;
+  margin: 0 auto;
+  color: var(--ink, #161616);
+  font-family: var(--font-sans, Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif);
+  font-size: 16px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+[data-scene="posttraining"],
+[data-scene="posttraining"] *,
+[data-scene="posttraining"] *::before,
+[data-scene="posttraining"] *::after {
+  box-sizing: border-box;
+}
+
+[data-scene="posttraining"] ::selection {
+  background: rgba(59, 92, 246, 0.25);
+  color: inherit;
+}
+
+[data-scene="posttraining"] button {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: inherit;
+  cursor: pointer;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+[data-scene="posttraining"] :focus-visible {
+  outline: 2px solid var(--blue, #3b5cf6);
+  outline-offset: 2px;
+}
+
+[data-scene="posttraining"] .post-sr-only {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ------------------------------------------------------------------
+   Hero (scene content; the shell owns the page title chrome)
+   ------------------------------------------------------------------ */
+
+[data-scene="posttraining"] .post-hero {
+  margin-bottom: 36px;
+}
+
+[data-scene="posttraining"] .post-eyebrow {
+  margin: 0 0 14px;
+  color: var(--muted, #6b6b6b);
+  font-family: var(--font-mono, ui-monospace, "SF Mono", "Cascadia Code", "Roboto Mono", Menlo, Consolas, "Liberation Mono", "DejaVu Sans Mono", monospace);
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+[data-scene="posttraining"] .post-hero h1 {
+  max-width: 100%;
+  margin: 0 0 20px;
+  color: var(--ink, #161616);
+  font-family: var(--font-mono, ui-monospace, "SF Mono", "Cascadia Code", "Roboto Mono", Menlo, Consolas, "Liberation Mono", "DejaVu Sans Mono", monospace);
+  font-size: clamp(2.45rem, 4.02vw, 3.62rem);
+  font-weight: 400;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+
+[data-scene="posttraining"] .post-lede {
+  max-width: 780px;
+  margin: 0;
+  color: var(--muted, #6b6b6b);
+  font-size: 18px;
+  line-height: 1.4;
+}
+
+/* ------------------------------------------------------------------
+   The interaction: a black instrument panel in both themes
+   ------------------------------------------------------------------ */
+
+[data-scene="posttraining"] .post-lab {
+  padding: 24px 30px 22px;
+  border: 1px solid var(--panel-line, #2e2e2e);
+  background: var(--panel, #161616);
+  color: var(--panel-ink, #fafafa);
+}
+
+[data-scene="posttraining"] .post-lab-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 20px;
+  color: var(--panel-muted, #8f8f8f);
+  font-family: var(--font-mono, ui-monospace, "SF Mono", "Cascadia Code", "Roboto Mono", Menlo, Consolas, "Liberation Mono", "DejaVu Sans Mono", monospace);
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+[data-scene="posttraining"] .post-lab-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+}
+
+[data-scene="posttraining"] .post-live-dot {
+  width: 6px;
+  height: 6px;
+  flex: none;
+  background: var(--panel-blue, #6b8fff);
+}
+
+/* Stage stepper */
+
+[data-scene="posttraining"] .post-stepper {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+
+[data-scene="posttraining"] .post-stage-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  min-width: 0;
+  min-height: 76px;
+  padding: 12px 14px;
+  border: 1px solid var(--panel-line, #2e2e2e);
+  background: rgba(255, 255, 255, 0.03);
+  color: var(--panel-muted, #8f8f8f);
+  text-align: left;
+  transition: border-color 150ms var(--post-ease), color 150ms var(--post-ease), background 150ms var(--post-ease);
+}
+
+[data-scene="posttraining"] .post-stage-btn:hover,
+[data-scene="posttraining"] .post-stage-btn:focus-visible {
+  border-color: var(--panel-blue, #6b8fff);
+  color: var(--panel-ink, #fafafa);
+}
+
+[data-scene="posttraining"] .post-stage-btn:focus-visible {
+  outline: 2px solid var(--panel-blue, #6b8fff);
+  outline-offset: 2px;
+}
+
+[data-scene="posttraining"] .post-stage-btn.is-current {
+  border-color: var(--panel-blue, #6b8fff);
+  background: rgba(107, 143, 255, 0.14);
+  color: var(--panel-ink, #fafafa);
+}
+
+[data-scene="posttraining"] .post-stage-no {
+  color: var(--panel-blue, #6b8fff);
+  font-family: var(--font-mono, ui-monospace, "SF Mono", "Cascadia Code", "Roboto Mono", Menlo, Consolas, "Liberation Mono", "DejaVu Sans Mono", monospace);
+  font-size: 11px;
+  line-height: 1.3;
+}
+
+[data-scene="posttraining"] .post-stage-name {
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+[data-scene="posttraining"] .post-stage-sub {
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+[data-scene="posttraining"] .post-stage-current,
+[data-scene="posttraining"] .post-stage-done {
+  margin-top: 4px;
+  font-family: var(--font-mono, ui-monospace, "SF Mono", "Cascadia Code", "Roboto Mono", Menlo, Consolas, "Liberation Mono", "DejaVu Sans Mono", monospace);
+  font-size: 10px;
+  line-height: 1.3;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+[data-scene="posttraining"] .post-stage-current {
+  color: var(--panel-blue, #6b8fff);
+}
+
+[data-scene="posttraining"] .post-stage-done {
+  color: var(--panel-muted, #8f8f8f);
+}
+
+[data-scene="posttraining"] .post-stage-count {
+  margin: 10px 0 0;
+  color: var(--panel-muted, #8f8f8f);
+  font-family: var(--font-mono, ui-monospace, "SF Mono", "Cascadia Code", "Roboto Mono", Menlo, Consolas, "Liberation Mono", "DejaVu Sans Mono", monospace);
+  font-size: 11px;
+  line-height: 1.4;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+/* Stage head + signal */
+
+[data-scene="posttraining"] .post-stage-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px 20px;
+  margin-top: 22px;
+  padding-top: 20px;
+  border-top: 1px solid var(--panel-line, #2e2e2e);
+}
+
+[data-scene="posttraining"] .post-stage-title {
+  margin: 0;
+  color: var(--panel-ink, #fafafa);
+  font-family: var(--font-mono, ui-monospace, "SF Mono", "Cascadia Code", "Roboto Mono", Menlo, Consolas, "Liberation Mono", "DejaVu Sans Mono", monospace);
+  font-size: clamp(1.25rem, 2vw, 1.6rem);
+  font-weight: 400;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+}
+
+[data-scene="posttraining"] .post-signal-chip {
+  flex: none;
+  padding: 5px 10px;
+  border: 1px solid var(--panel-line, #2e2e2e);
+  color: var(--panel-blue, #6b8fff);
+  font-family: var(--font-mono, ui-monospace, "SF Mono", "Cascadia Code", "Roboto Mono", Menlo, Consolas, "Liberation Mono", "DejaVu Sans Mono", monospace);
+  font-size: 11px;
+  line-height: 1.4;
+}
+
+[data-scene="posttraining"] .post-stage-desc {
+  max-width: 72ch;
+  margin: 12px 0 0;
+  color: var(--panel-muted, #8f8f8f);
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+/* Behaviour / model reply */
+
+[data-scene="posttraining"] .post-behaviour {
+  margin-top: 20px;
+  padding: 18px 20px;
+  border: 1px solid var(--panel-line, #2e2e2e);
+  background: rgba(255, 255, 255, 0.03);
+}
+
+[data-scene="posttraining"] .post-prompt {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px 14px;
+  margin: 0 0 14px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--panel-line, #2e2e2e);
+}
+
+[data-scene="posttraining"] .post-prompt-label {
+  color: var(--panel-muted, #8f8f8f);
+  font-family: var(--font-mono, ui-monospace, "SF Mono", "Cascadia Code", "Roboto Mono", Menlo, Consolas, "Liberation Mono", "DejaVu Sans Mono", monospace);
+  font-size: 11px;
+  line-height: 1.4;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+[data-scene="posttraining"] .post-prompt-text {
+  color: var(--panel-ink, #fafafa);
+  font-size: 17px;
+  line-height: 1.45;
+}
+
+[data-scene="posttraining"] .post-reply-text {
+  margin: 0;
+  color: var(--panel-ink, #fafafa);
+  font-size: 17px;
+  line-height: 1.6;
+}
+
+[data-scene="posttraining"] .post-reply-tag {
+  margin: 14px 0 0;
+  color: var(--panel-blue, #6b8fff);
+  font-family: var(--font-mono, ui-monospace, "SF Mono", "Cascadia Code", "Roboto Mono", Menlo, Consolas, "Liberation Mono", "DejaVu Sans Mono", monospace);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+[data-scene="posttraining"] .post-steps {
+  margin: 0;
+  padding-left: 22px;
+  color: var(--panel-ink, #fafafa);
+  font-family: var(--font-mono, ui-monospace, "SF Mono", "Cascadia Code", "Roboto Mono", Menlo, Consolas, "Liberation Mono", "DejaVu Sans Mono", monospace);
+  font-size: 16px;
+  line-height: 1.7;
+}
+
+[data-scene="posttraining"] .post-steps li {
+  padding-left: 4px;
+}
+
+[data-scene="posttraining"] .post-check {
+  margin: 14px 0 0;
+  padding: 10px 12px;
+  border-left: 2px solid var(--panel-blue, #6b8fff);
+  background: rgba(107, 143, 255, 0.1);
+  color: var(--panel-ink, #fafafa);
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+[data-scene="posttraining"] .post-check-tag {
+  display: inline-block;
+  margin-right: 8px;
+  color: var(--panel-blue, #6b8fff);
+  font-family: var(--font-mono, ui-monospace, "SF Mono", "Cascadia Code", "Roboto Mono", Menlo, Consolas, "Liberation Mono", "DejaVu Sans Mono", monospace);
+  font-size: 11px;
+  line-height: 1.4;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+/* Preference lab */
+
+[data-scene="posttraining"] .post-resp-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+[data-scene="posttraining"] .post-resp-card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 16px;
+  border: 1px solid var(--panel-line, #2e2e2e);
+  background: var(--panel, #161616);
+}
+
+[data-scene="posttraining"] .post-resp-card.is-chosen {
+  border-color: var(--panel-blue, #6b8fff);
+  box-shadow: inset 0 0 0 1px var(--panel-blue, #6b8fff);
+}
+
+[data-scene="posttraining"] .post-resp-card.is-not-chosen {
+  opacity: 0.72;
+}
+
+[data-scene="posttraining"] .post-resp-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0 0 10px;
+}
+
+[data-scene="posttraining"] .post-resp-label {
+  color: var(--panel-muted, #8f8f8f);
+  font-family: var(--font-mono, ui-monospace, "SF Mono", "Cascadia Code", "Roboto Mono", Menlo, Consolas, "Liberation Mono", "DejaVu Sans Mono", monospace);
+  font-size: 11px;
+  line-height: 1.4;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+[data-scene="posttraining"] .post-resp-tag {
+  color: var(--panel-muted, #8f8f8f);
+  font-family: var(--font-mono, ui-monospace, "SF Mono", "Cascadia Code", "Roboto Mono", Menlo, Consolas, "Liberation Mono", "DejaVu Sans Mono", monospace);
+  font-size: 11px;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+[data-scene="posttraining"] .post-resp-tag--chosen {
+  color: var(--panel-blue, #6b8fff);
+  font-weight: 700;
+}
+
+[data-scene="posttraining"] .post-resp-text {
+  flex: 1;
+  margin: 0;
+  color: var(--panel-ink, #fafafa);
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+[data-scene="posttraining"] .post-resp-traits {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 14px 0 0;
+}
+
+[data-scene="posttraining"] .post-resp-trait {
+  padding: 3px 8px;
+  border: 1px solid var(--panel-line, #2e2e2e);
+  color: var(--panel-muted, #8f8f8f);
+  font-family: var(--font-mono, ui-monospace, "SF Mono", "Cascadia Code", "Roboto Mono", Menlo, Consolas, "Liberation Mono", "DejaVu Sans Mono", monospace);
+  font-size: 11px;
+  line-height: 1.4;
+}
+
+[data-scene="posttraining"] .post-prefer-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+  margin-top: 16px;
+  padding: 8px 16px;
+  border: 1px solid var(--panel-ink, #fafafa);
+  background: var(--panel-ink, #fafafa);
+  color: var(--panel, #161616);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.4;
+  transition: background 150ms var(--post-ease), border-color 150ms var(--post-ease), color 150ms var(--post-ease);
+}
+
+[data-scene="posttraining"] .post-prefer-btn:hover,
+[data-scene="posttraining"] .post-prefer-btn:focus-visible {
+  border-color: var(--panel-blue, #6b8fff);
+  background: var(--panel-blue, #6b8fff);
+  color: #ffffff;
+}
+
+[data-scene="posttraining"] .post-prefer-btn:focus-visible {
+  outline: 2px solid var(--panel-blue, #6b8fff);
+  outline-offset: 2px;
+}
+
+[data-scene="posttraining"] .post-prefer-btn[aria-pressed="true"] {
+  border-color: var(--panel-blue, #6b8fff);
+  background: var(--panel-blue, #6b8fff);
+  color: #ffffff;
+}
+
+[data-scene="posttraining"] .post-toy-note {
+  margin: 16px 0 0;
+  color: var(--panel-muted, #8f8f8f);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+[data-scene="posttraining"] .post-toy-note strong {
+  color: var(--panel-ink, #fafafa);
+  font-weight: 600;
+}
+
+/* Readout: what the stage (or the preference) changes */
+
+[data-scene="posttraining"] .post-readout {
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid var(--panel-line, #2e2e2e);
+}
+
+[data-scene="posttraining"] .post-readout-label {
+  margin: 0 0 12px;
+  color: var(--panel-muted, #8f8f8f);
+  font-family: var(--font-mono, ui-monospace, "SF Mono", "Cascadia Code", "Roboto Mono", Menlo, Consolas, "Liberation Mono", "DejaVu Sans Mono", monospace);
+  font-size: 11px;
+  line-height: 1.4;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+[data-scene="posttraining"] .post-readout-empty {
+  margin: 0;
+  color: var(--panel-ink, #fafafa);
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+[data-scene="posttraining"] .post-traits {
+  display: grid;
+  gap: 0;
+  margin: 0;
+}
+
+[data-scene="posttraining"] .post-trait {
+  display: grid;
+  grid-template-columns: minmax(150px, 240px) minmax(0, 1fr);
+  gap: 8px 20px;
+  padding: 9px 0;
+  border-top: 1px solid var(--panel-line, #2e2e2e);
+}
+
+[data-scene="posttraining"] .post-trait:first-child {
+  border-top: 0;
+  padding-top: 0;
+}
+
+[data-scene="posttraining"] .post-trait dt {
+  color: var(--panel-ink, #fafafa);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.45;
+}
+
+[data-scene="posttraining"] .post-trait dd {
+  margin: 0;
+  color: var(--panel-muted, #8f8f8f);
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+/* Prev / next stage */
+
+[data-scene="posttraining"] .post-nav {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 22px;
+  padding-top: 18px;
+  border-top: 1px solid var(--panel-line, #2e2e2e);
+}
+
+[data-scene="posttraining"] .post-nav-btn {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 8px 16px;
+  border: 1px solid var(--panel-line, #2e2e2e);
+  color: var(--panel-ink, #fafafa);
+  font-family: var(--font-mono, ui-monospace, "SF Mono", "Cascadia Code", "Roboto Mono", Menlo, Consolas, "Liberation Mono", "DejaVu Sans Mono", monospace);
+  font-size: 13px;
+  line-height: 1.4;
+  transition: border-color 150ms var(--post-ease), background 150ms var(--post-ease), color 150ms var(--post-ease);
+}
+
+[data-scene="posttraining"] .post-nav-btn:hover:not(:disabled),
+[data-scene="posttraining"] .post-nav-btn:focus-visible:not(:disabled) {
+  border-color: var(--panel-blue, #6b8fff);
+}
+
+[data-scene="posttraining"] .post-nav-btn:focus-visible {
+  outline: 2px solid var(--panel-blue, #6b8fff);
+  outline-offset: 2px;
+}
+
+[data-scene="posttraining"] .post-nav-btn--primary {
+  border-color: var(--panel-ink, #fafafa);
+  background: var(--panel-ink, #fafafa);
+  color: var(--panel, #161616);
+  font-weight: 600;
+}
+
+[data-scene="posttraining"] .post-nav-btn--primary:hover:not(:disabled),
+[data-scene="posttraining"] .post-nav-btn--primary:focus-visible:not(:disabled) {
+  border-color: var(--panel-blue, #6b8fff);
+  background: var(--panel-blue, #6b8fff);
+  color: #ffffff;
+}
+
+[data-scene="posttraining"] .post-nav-btn:disabled {
+  opacity: 0.38;
+  cursor: not-allowed;
+}
+
+/* Meta row under the panel */
+
+[data-scene="posttraining"] .post-meta {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 20px;
+  margin-top: 18px;
+}
+
+[data-scene="posttraining"] .post-caption {
+  max-width: 640px;
+  margin: 0;
+  color: var(--muted, #6b6b6b);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+[data-scene="posttraining"] .post-fineprint-btn {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 12px;
+  min-height: 36px;
+  padding: 0 14px;
+  border: 1px solid var(--button-bg, #161616);
+  background: var(--button-bg, #161616);
+  color: var(--button-ink, #fafafa);
+  font-family: var(--font-sans, Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.4;
+  text-decoration: none;
+  transition: background 150ms var(--post-ease), border-color 150ms var(--post-ease), color 150ms var(--post-ease);
+}
+
+[data-scene="posttraining"] .post-fineprint-btn:hover,
+[data-scene="posttraining"] .post-fineprint-btn:focus-visible {
+  border-color: var(--blue, #3b5cf6);
+  background: var(--blue, #3b5cf6);
+  color: #ffffff;
+}
+
+[data-scene="posttraining"] .post-fineprint-mark {
+  font-family: var(--font-mono, ui-monospace, "SF Mono", "Cascadia Code", "Roboto Mono", Menlo, Consolas, "Liberation Mono", "DejaVu Sans Mono", monospace);
+  font-size: 15px;
+  line-height: 1;
+}
+
+/* ------------------------------------------------------------------
+   Fine-print dialog (the scene's own drawer)
+   ------------------------------------------------------------------ */
+
+[data-scene="posttraining"] .post-sheet {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  color: var(--ink, #161616);
+  background: var(--bg-raised, #ffffff);
+}
+
+[data-scene="posttraining"] .post-sheet::backdrop {
+  background: rgba(0, 0, 0, 0.42);
+}
+
+[data-scene="posttraining"] .post-sheet[open] {
+  animation: post-sheet-in 200ms var(--post-ease) both;
+}
+
+@keyframes post-sheet-in {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: none; }
+}
+
+[data-scene="posttraining"] .post-sheet-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  flex: none;
+  padding: 18px 24px;
+  border-bottom: 1px solid var(--line, #e0e0e0);
+}
+
+[data-scene="posttraining"] .post-sheet-kicker {
+  margin: 0;
+  color: var(--muted, #6b6b6b);
+  font-family: var(--font-mono, ui-monospace, "SF Mono", "Cascadia Code", "Roboto Mono", Menlo, Consolas, "Liberation Mono", "DejaVu Sans Mono", monospace);
+  font-size: 11px;
+  line-height: 1.4;
+}
+
+[data-scene="posttraining"] .post-sheet-close {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 34px;
+  padding: 7px 10px;
+  border: 1px solid var(--line, #e0e0e0);
+  color: var(--muted, #6b6b6b);
+  font-family: var(--font-mono, ui-monospace, "SF Mono", "Cascadia Code", "Roboto Mono", Menlo, Consolas, "Liberation Mono", "DejaVu Sans Mono", monospace);
+  font-size: 11px;
+  line-height: 1.4;
+  transition: border-color 150ms var(--post-ease), color 150ms var(--post-ease);
+}
+
+[data-scene="posttraining"] .post-sheet-close:hover,
+[data-scene="posttraining"] .post-sheet-close:focus-visible {
+  border-color: var(--blue, #3b5cf6);
+  color: var(--ink, #161616);
+}
+
+[data-scene="posttraining"] .post-sheet-close span {
+  color: var(--blue, #3b5cf6);
+  font-size: 14px;
+  line-height: 1;
+}
+
+[data-scene="posttraining"] .post-sheet--deep {
+  position: fixed;
+  inset: 0 0 0 auto;
+  display: none;
+  width: min(600px, 100%);
+  max-width: none;
+  height: 100vh;
+  height: 100dvh;
+  max-height: none;
+  border-left: 1px solid var(--line, #e0e0e0);
+  overflow: hidden;
+}
+
+[data-scene="posttraining"] .post-sheet--deep[open] {
+  display: flex;
+  flex-direction: column;
+  animation: post-deep-in 220ms var(--post-ease) both;
+}
+
+@keyframes post-deep-in {
+  from { opacity: 0; transform: translateX(16px); }
+  to { opacity: 1; transform: none; }
+}
+
+[data-scene="posttraining"] .post-sheet-scroll {
+  flex: 1;
+  padding: 30px 32px 48px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line, #e0e0e0) transparent;
+}
+
+[data-scene="posttraining"] .post-sheet-title {
+  max-width: 18ch;
+  margin: 0 0 14px;
+  color: var(--ink, #161616);
+  font-family: var(--font-mono, ui-monospace, "SF Mono", "Cascadia Code", "Roboto Mono", Menlo, Consolas, "Liberation Mono", "DejaVu Sans Mono", monospace);
+  font-size: clamp(1.8rem, 2.5vw, 2.2rem);
+  font-weight: 400;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+}
+
+[data-scene="posttraining"] .post-sheet-lede {
+  max-width: 48ch;
+  margin: 0 0 30px;
+  color: var(--muted, #6b6b6b);
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+[data-scene="posttraining"] .post-deep-section {
+  padding-top: 22px;
+  border-top: 1px solid var(--line, #e0e0e0);
+}
+
+[data-scene="posttraining"] .post-deep-section + .post-deep-section {
+  margin-top: 24px;
+}
+
+[data-scene="posttraining"] .post-deep-section h3 {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin: 0 0 8px;
+  color: var(--ink, #161616);
+  font-family: var(--font-mono, ui-monospace, "SF Mono", "Cascadia Code", "Roboto Mono", Menlo, Consolas, "Liberation Mono", "DejaVu Sans Mono", monospace);
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.5;
+}
+
+[data-scene="posttraining"] .post-deep-section h3 span {
+  color: var(--blue, #3b5cf6);
+  font-size: 12px;
+}
+
+[data-scene="posttraining"] .post-deep-section p {
+  margin: 0;
+  color: var(--muted, #6b6b6b);
+  font-size: 15px;
+  line-height: 1.7;
+}
+
+[data-scene="posttraining"] .post-deep-section p + p {
+  margin-top: 12px;
+}
+
+[data-scene="posttraining"] .post-deep-section strong {
+  color: var(--ink, #161616);
+  font-weight: 500;
+}
+
+[data-scene="posttraining"] .post-deep-key {
+  margin: 30px 0 0;
+  padding: 16px 0 16px 18px;
+  border-left: 2px solid var(--blue, #3b5cf6);
+  color: var(--ink, #161616);
+  font-size: 15px;
+  line-height: 1.65;
+}
+
+[data-scene="posttraining"] .post-deep-key-label {
+  display: block;
+  margin-bottom: 6px;
+  color: var(--blue, #3b5cf6);
+  font-family: var(--font-mono, ui-monospace, "SF Mono", "Cascadia Code", "Roboto Mono", Menlo, Consolas, "Liberation Mono", "DejaVu Sans Mono", monospace);
+  font-size: 11px;
+  line-height: 1.4;
+}
+
+/* ------------------------------------------------------------------
+   Responsive (scene only; the shell owns the page breakpoints)
+   ------------------------------------------------------------------ */
+
+@media (max-width: 640px) {
+  [data-scene="posttraining"] .post-hero {
+    margin-bottom: 28px;
+  }
+
+  [data-scene="posttraining"] .post-hero h1 {
+    margin-bottom: 16px;
+    font-size: clamp(2.45rem, 10.1vw, 3rem);
+  }
+
+  [data-scene="posttraining"] .post-lede {
+    font-size: 16px;
+    line-height: 1.45;
+  }
+
+  [data-scene="posttraining"] .post-lab {
+    padding: 18px 16px 16px;
+  }
+
+  [data-scene="posttraining"] .post-lab-bar {
+    margin-bottom: 16px;
+    font-size: 11px;
+  }
+
+  [data-scene="posttraining"] .post-lab-tag {
+    white-space: normal;
+    text-align: right;
+  }
+
+  [data-scene="posttraining"] .post-stepper {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  [data-scene="posttraining"] .post-stage-btn {
+    min-height: 68px;
+    padding: 10px 12px;
+  }
+
+  [data-scene="posttraining"] .post-stage-name {
+    font-size: 14px;
+  }
+
+  [data-scene="posttraining"] .post-behaviour {
+    padding: 14px 14px 16px;
+  }
+
+  [data-scene="posttraining"] .post-prompt-text,
+  [data-scene="posttraining"] .post-reply-text {
+    font-size: 16px;
+  }
+
+  [data-scene="posttraining"] .post-resp-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  [data-scene="posttraining"] .post-trait {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2px;
+  }
+
+  [data-scene="posttraining"] .post-meta {
+    flex-direction: column;
+  }
+
+  [data-scene="posttraining"] .post-caption {
+    font-size: 13px;
+  }
+
+  [data-scene="posttraining"] .post-sheet-head { padding: 15px 18px; }
+  [data-scene="posttraining"] .post-sheet-scroll { padding: 24px 20px 40px; }
+  [data-scene="posttraining"] .post-sheet-title { font-size: 1.9rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-scene="posttraining"],
+  [data-scene="posttraining"] *,
+  [data-scene="posttraining"] *::before,
+  [data-scene="posttraining"] *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+@media (forced-colors: active) {
+  [data-scene="posttraining"] .post-fineprint-btn { border: 1px solid ButtonText; }
+
+  [data-scene="posttraining"] .post-stage-btn,
+  [data-scene="posttraining"] .post-resp-card,
+  [data-scene="posttraining"] .post-sheet-close { border: 1px solid ButtonText; }
+
+  [data-scene="posttraining"] .post-stage-btn.is-current,
+  [data-scene="posttraining"] .post-resp-card.is-chosen { outline: 2px solid Highlight; }
+}
