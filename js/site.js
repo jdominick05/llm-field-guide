@@ -69,6 +69,7 @@
     "tokens",
     "embeddings",
     "attention",
+    "training",
     "inference",
     "context"
   ];
