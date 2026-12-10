@@ -1,0 +1,385 @@
+/* Attention demo — scoped under [data-demo="attention"] */
+
+[data-demo="attention"] .att-intro {
+  color: var(--muted);
+  margin: 0 0 16px;
+  max-width: 62ch;
+}
+
+[data-demo="attention"] .att-intro em {
+  color: var(--ink);
+}
+
+[data-demo="attention"] .att-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+
+[data-demo="attention"] .att-mask-toggle[aria-pressed="true"] {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #0e1210;
+}
+
+[data-demo="attention"] .att-head-desc {
+  color: var(--accent-3);
+  font-size: 13px;
+  margin: 0 0 14px;
+  min-height: 2.6em;
+}
+
+[data-demo="attention"] .att-sentence {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0 0 16px;
+}
+
+[data-demo="attention"] .att-chip {
+  cursor: pointer;
+  transition: border-color 100ms, color 100ms, background 100ms;
+}
+
+[data-demo="attention"] .att-chip:hover {
+  border-color: var(--line-strong);
+}
+
+[data-demo="attention"] .att-chip.is-selected {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: rgba(143, 214, 180, 0.14);
+}
+
+[data-demo="attention"] .att-chip:focus-visible {
+  outline: 2px solid var(--accent-3);
+  outline-offset: 2px;
+}
+
+[data-demo="attention"] .att-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  gap: 18px;
+  align-items: start;
+}
+
+[data-demo="attention"] .att-readout {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  background: var(--panel-2);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-m);
+  padding: 10px 12px;
+  margin: 0 0 12px;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+[data-demo="attention"] .att-readout strong {
+  color: var(--ink);
+}
+
+[data-demo="attention"] .att-readout span {
+  color: var(--muted);
+}
+
+[data-demo="attention"] .att-heat-scroll {
+  overflow-x: auto;
+  padding-bottom: 4px;
+}
+
+[data-demo="attention"] .att-heatmap {
+  display: grid;
+  gap: 2px;
+  grid-template-columns: 54px repeat(11, minmax(24px, 1fr));
+  min-width: 320px;
+  align-items: stretch;
+}
+
+[data-demo="attention"] .att-corner {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  line-height: 1.35;
+  color: var(--faint);
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-end;
+  padding: 4px 6px 4px 0;
+  text-align: right;
+}
+
+[data-demo="attention"] .att-col-label {
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  height: 60px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--muted);
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  overflow: hidden;
+  white-space: nowrap;
+  padding: 2px 0;
+}
+
+[data-demo="attention"] .att-col-label.is-col-selected {
+  color: var(--accent-2);
+  font-weight: 700;
+}
+
+[data-demo="attention"] .att-row-label {
+  appearance: none;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  text-align: right;
+  color: var(--ink);
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  padding: 3px 6px;
+  cursor: pointer;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+[data-demo="attention"] .att-row-label:hover {
+  background: var(--panel-2);
+}
+
+[data-demo="attention"] .att-row-label.is-selected {
+  background: var(--panel-2);
+  border-color: var(--line-strong);
+  color: var(--accent);
+  font-weight: 700;
+}
+
+[data-demo="attention"] .att-row-label:focus-visible,
+[data-demo="attention"] .att-cell:focus-visible {
+  outline: 2px solid var(--accent-3);
+  outline-offset: 1px;
+  position: relative;
+  z-index: 1;
+}
+
+[data-demo="attention"] .att-cell {
+  appearance: none;
+  position: relative;
+  aspect-ratio: 1 / 1;
+  min-height: 24px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  line-height: 1;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+[data-demo="attention"] .att-cell:hover {
+  border-color: var(--line-strong);
+}
+
+[data-demo="attention"] .att-cell.is-selected {
+  box-shadow: inset 0 0 0 2px var(--accent-2);
+  border-color: var(--accent-2);
+  z-index: 1;
+}
+
+[data-demo="attention"] .att-cell.is-masked {
+  background: repeating-linear-gradient(
+    45deg,
+    #212a25 0,
+    #212a25 4px,
+    #161d1a 4px,
+    #161d1a 8px
+  );
+  color: var(--faint);
+  border-color: var(--line);
+  border-style: dashed;
+}
+
+[data-demo="attention"] .att-mask-note {
+  font-size: 12.5px;
+  color: var(--muted);
+  margin: 10px 0 0;
+  line-height: 1.5;
+}
+
+[data-demo="attention"] .att-legend {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  font-size: 11.5px;
+  color: var(--faint);
+  margin: 10px 0 0;
+  line-height: 1.5;
+}
+
+[data-demo="attention"] .att-legend strong {
+  color: var(--muted);
+}
+
+[data-demo="attention"] .att-legend-bar {
+  flex: 0 0 auto;
+  width: 64px;
+  height: 9px;
+  margin-top: 4px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: linear-gradient(90deg, var(--panel-2), var(--accent));
+}
+
+[data-demo="attention"] .att-breakdown {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-m);
+  padding: 14px 16px;
+}
+
+[data-demo="attention"] .att-break-title {
+  font-size: 1rem;
+  margin: 0 0 4px;
+  color: var(--ink);
+}
+
+[data-demo="attention"] .att-break-sub {
+  font-size: 12px;
+  color: var(--faint);
+  margin: 0 0 12px;
+  line-height: 1.5;
+}
+
+[data-demo="attention"] .att-bar-row {
+  display: grid;
+  grid-template-columns: 62px minmax(0, 1fr) 54px;
+  gap: 8px;
+  align-items: center;
+  margin: 7px 0;
+  font-size: 12px;
+}
+
+[data-demo="attention"] .att-bar-token {
+  font-family: var(--font-mono);
+  color: var(--muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+[data-demo="attention"] .att-bar-row.is-top .att-bar-token {
+  color: var(--accent-2);
+  font-weight: 700;
+}
+
+[data-demo="attention"] .att-bar-row.is-masked .att-bar-token,
+[data-demo="attention"] .att-bar-row.is-masked .att-bar-pct {
+  color: var(--faint);
+}
+
+[data-demo="attention"] .att-bar-track {
+  display: block;
+  height: 10px;
+  border-radius: 999px;
+  background: var(--panel-2);
+  border: 1px solid var(--line);
+  overflow: hidden;
+}
+
+[data-demo="attention"] .att-bar-fill {
+  display: block;
+  height: 100%;
+  width: 0%;
+  background: var(--accent);
+  transition: width 160ms ease;
+}
+
+[data-demo="attention"] .att-bar-row.is-top .att-bar-fill {
+  background: var(--accent-2);
+}
+
+[data-demo="attention"] .att-bar-pct {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  color: var(--ink);
+  text-align: right;
+}
+
+[data-demo="attention"] .att-qkv {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 18px;
+}
+
+[data-demo="attention"] .att-qkv-card {
+  background: var(--panel-2);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-m);
+  padding: 12px 14px;
+}
+
+[data-demo="attention"] .att-qkv-head {
+  font-family: var(--font-sans);
+  font-weight: 650;
+  font-size: 13px;
+  color: var(--ink);
+  margin-bottom: 6px;
+}
+
+[data-demo="attention"] .att-qkv-letter {
+  font-family: var(--font-mono);
+  color: var(--accent);
+  font-weight: 700;
+  margin-right: 4px;
+}
+
+[data-demo="attention"] .att-qkv-card p {
+  font-size: 12.5px;
+  color: var(--muted);
+  margin: 0;
+  line-height: 1.55;
+}
+
+[data-demo="attention"] .att-softmax {
+  font-size: 13px;
+  color: var(--muted);
+  margin: 14px 0 0;
+  line-height: 1.6;
+  max-width: 72ch;
+}
+
+@media (max-width: 760px) {
+  [data-demo="attention"] .att-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  [data-demo="attention"] .att-head-desc {
+    min-height: 0;
+  }
+}
+
+@media (max-width: 560px) {
+  [data-demo="attention"] .att-qkv {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  [data-demo="attention"] .att-controls .seg {
+    display: flex;
+    flex-wrap: wrap;
+  }
+
+  [data-demo="attention"] .att-controls .seg button {
+    flex: 1 1 auto;
+  }
+}

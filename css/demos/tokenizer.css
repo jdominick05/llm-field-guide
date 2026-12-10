@@ -1,0 +1,239 @@
+/* Tokenizer demo — all rules scoped under [data-demo="tokenizer"]. */
+
+[data-demo="tokenizer"] .tok-intro {
+  color: var(--muted);
+  font-size: 13.5px;
+  line-height: 1.6;
+  margin: 0 0 16px;
+  max-width: 68ch;
+}
+
+[data-demo="tokenizer"] .tok-label {
+  display: block;
+  font-size: 12px;
+  font-weight: 650;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 8px;
+}
+
+[data-demo="tokenizer"] .tok-label-hint {
+  font-weight: 400;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--faint);
+}
+
+[data-demo="tokenizer"] .tok-input {
+  display: block;
+  width: 100%;
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--ink);
+  background: var(--panel);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-m);
+  padding: 11px 13px;
+  resize: vertical;
+}
+
+[data-demo="tokenizer"] .tok-input::placeholder {
+  color: var(--faint);
+}
+
+[data-demo="tokenizer"] .tok-input:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-color: var(--accent);
+}
+
+[data-demo="tokenizer"] .tok-hint {
+  font-size: 12px;
+  color: var(--faint);
+  margin: 7px 0 0;
+}
+
+[data-demo="tokenizer"] .tok-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px 22px;
+  align-items: flex-end;
+  justify-content: space-between;
+  margin: 16px 0 18px;
+}
+
+[data-demo="tokenizer"] .tok-controls-label {
+  display: block;
+  font-size: 11px;
+  font-weight: 650;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--faint);
+  margin-bottom: 7px;
+}
+
+[data-demo="tokenizer"] .tok-examples .btn {
+  font-size: 12.5px;
+  padding: 7px 11px;
+}
+
+[data-demo="tokenizer"] .tok-toggle {
+  flex: 0 0 auto;
+}
+
+[data-demo="tokenizer"] .tok-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: stretch;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-m);
+  padding: 14px;
+  min-height: 76px;
+}
+
+[data-demo="tokenizer"] .tok-empty {
+  align-self: center;
+  width: 100%;
+  text-align: center;
+  color: var(--faint);
+  font-size: 13px;
+  margin: 0;
+}
+
+[data-demo="tokenizer"] .tok-chip {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  min-height: 48px;
+  padding: 6px 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  font-family: var(--font-mono);
+  transition: transform 90ms ease, border-color 90ms ease, filter 90ms ease;
+}
+
+[data-demo="tokenizer"] .tok-chip:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.18);
+}
+
+[data-demo="tokenizer"] .tok-chip--0 {
+  background: rgba(143, 214, 180, 0.16);
+  border-color: rgba(143, 214, 180, 0.55);
+}
+
+[data-demo="tokenizer"] .tok-chip--1 {
+  background: rgba(240, 180, 106, 0.16);
+  border-color: rgba(240, 180, 106, 0.55);
+}
+
+[data-demo="tokenizer"] .tok-chip--2 {
+  background: rgba(143, 183, 240, 0.16);
+  border-color: rgba(143, 183, 240, 0.55);
+}
+
+[data-demo="tokenizer"] .tok-text {
+  font-size: 14px;
+  line-height: 1.3;
+  color: var(--ink);
+  white-space: pre;
+}
+
+[data-demo="tokenizer"] .tok-id {
+  font-size: 10px;
+  line-height: 1.3;
+  letter-spacing: 0.03em;
+  color: var(--muted);
+}
+
+[data-demo="tokenizer"] .tok-chips:not(.tok-show-ids) .tok-id {
+  display: none;
+}
+
+[data-demo="tokenizer"] .tok-rebuilt {
+  font-size: 12.5px;
+  color: var(--muted);
+  margin: 11px 0 0;
+}
+
+[data-demo="tokenizer"] .tok-rebuilt-label {
+  color: var(--faint);
+}
+
+[data-demo="tokenizer"] .tok-rebuilt-text {
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  color: var(--ink);
+  background: var(--panel-2);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 2px 8px;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+[data-demo="tokenizer"] .tok-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 16px;
+}
+
+[data-demo="tokenizer"] .tok-vocab-note {
+  margin-top: 12px;
+}
+
+[data-demo="tokenizer"] .tok-explain {
+  margin-top: 16px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--accent-2);
+  border-radius: var(--radius-m);
+  padding: 14px 16px;
+}
+
+[data-demo="tokenizer"] .tok-explain-title {
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 650;
+  letter-spacing: 0.02em;
+  color: var(--ink);
+  margin: 0 0 8px;
+}
+
+[data-demo="tokenizer"] .tok-explain p:not(.tok-explain-title) {
+  font-size: 13px;
+  line-height: 1.65;
+  color: var(--muted);
+  margin: 0 0 9px;
+}
+
+[data-demo="tokenizer"] .tok-explain p:last-child {
+  margin-bottom: 0;
+}
+
+@media (max-width: 640px) {
+  [data-demo="tokenizer"] .tok-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  [data-demo="tokenizer"] .tok-controls {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  [data-demo="tokenizer"] .tok-chips {
+    padding: 11px;
+  }
+
+  [data-demo="tokenizer"] .tok-chip {
+    min-height: 44px;
+    padding: 5px 8px;
+  }
+}

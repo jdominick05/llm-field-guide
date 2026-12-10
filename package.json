@@ -1,0 +1,16 @@
+{
+  "name": "llm-field-guide",
+  "version": "0.1.0",
+  "private": true,
+  "description": "An interactive, plain-language field guide to how modern large language models work.",
+  "license": "MIT",
+  "scripts": {
+    "test": "node --test tests/lib.test.js",
+    "gate": "node tools/gate.mjs",
+    "gate:self-test": "node tools/gate.mjs --self-test",
+    "serve": "npx --yes serve ."
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
