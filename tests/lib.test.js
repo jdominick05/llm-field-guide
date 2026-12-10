@@ -109,6 +109,17 @@ test("tokenize is deterministic and ids are stable", () => {
   assert.ok(a.every((t) => Number.isInteger(t.id) && t.id >= 0));
 });
 
+test("tokenize keeps a sentence-initial common word whole", () => {
+  const tokens = lib.tokenize("the model learns");
+  assert.equal(tokens[0].text, "the");
+  assert.equal(tokens[1].text, " model");
+  assert.equal(tokens[2].text, " learn");
+});
+
+test("the toy vocabulary has no duplicate pieces", () => {
+  assert.equal(new Set(lib.VOCAB).size, lib.VOCAB.length);
+});
+
 test("displayToken makes spaces visible", () => {
   assert.equal(lib.displayToken(" the"), "\u00b7the");
   assert.equal(lib.displayToken("a\nb"), "a\u21b5b");
