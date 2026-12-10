@@ -66,9 +66,11 @@
         This guide unpacks that sentence into tokens, vectors, attention, training,
         sampling and everything in between - with demos you can poke at along the way.
       </p>
+      <div class="hero-actions">
+        <a class="btn btn--primary hero-cta" href="#big-picture">Start with chapter 1 <span aria-hidden="true">&darr;</span></a>
+        <a class="btn btn--ghost hero-cta" href="#demo-tokenizer">Try the tokenizer</a>
+      </div>
       <div class="hero-meta">
-        <span class="pill"><strong>13</strong> chapters</span>
-        <span class="pill"><strong>7</strong> interactive demos</span>
         <span class="pill"><strong>~60 min</strong> cover to cover</span>
         <span class="pill">No math degree required</span>
         <span class="pill">Works offline</span>
@@ -77,8 +79,9 @@
 
     <!-- ============================================================ -->
     <section class="chapter" id="big-picture" aria-labelledby="big-picture-title">
+      <p class="part-label">Part I &middot; The anatomy</p>
       <div class="chapter-head">
-        <span class="chapter-no">01</span>
+        <p class="chapter-eyebrow">Chapter 01 &middot; The anatomy</p>
         <h2 id="big-picture-title">The big picture</h2>
       </div>
       <p class="lede">
@@ -86,7 +89,7 @@
         probabilities to what might come next in a piece of text.
       </p>
 
-      <p class="first-p">
+      <p>
         A <strong>large language model</strong> (LLM) is a mathematical function with
         a huge number of tunable knobs, called <em>parameters</em>. You give it a
         sequence of text, and it gives you back a list of scores: one for every
@@ -158,7 +161,7 @@
     <!-- ============================================================ -->
     <section class="chapter" id="tokens" aria-labelledby="tokens-title">
       <div class="chapter-head">
-        <span class="chapter-no">02</span>
+        <p class="chapter-eyebrow">Chapter 02 &middot; The anatomy</p>
         <h2 id="tokens-title">Tokens: the atoms of text</h2>
       </div>
       <p class="lede">
@@ -166,7 +169,7 @@
         chunks of text somewhere between the two.
       </p>
 
-      <p class="first-p">
+      <p>
         Before a model sees anything, a <strong>tokenizer</strong> chops your text
         into pieces from a fixed vocabulary. A common word like <em>the</em> might be
         one token; a rarer word like <em>tokenization</em> might split into
@@ -219,7 +222,7 @@
     <!-- ============================================================ -->
     <section class="chapter" id="embeddings" aria-labelledby="embeddings-title">
       <div class="chapter-head">
-        <span class="chapter-no">03</span>
+        <p class="chapter-eyebrow">Chapter 03 &middot; The anatomy</p>
         <h2 id="embeddings-title">Embeddings: meaning as coordinates</h2>
       </div>
       <p class="lede">
@@ -227,7 +230,7 @@
         high-dimensional space where distance starts to mean something.
       </p>
 
-      <p class="first-p">
+      <p>
         Inside the model, each token ID is used to look up a row in a big table
         called the <strong>embedding matrix</strong>: one vector of several thousand
         numbers per token. These vectors are not hand-written. They are learned
@@ -279,7 +282,7 @@
     <!-- ============================================================ -->
     <section class="chapter" id="attention" aria-labelledby="attention-title">
       <div class="chapter-head">
-        <span class="chapter-no">04</span>
+        <p class="chapter-eyebrow">Chapter 04 &middot; The anatomy</p>
         <h2 id="attention-title">Attention: how tokens talk to each other</h2>
       </div>
       <p class="lede">
@@ -287,7 +290,7 @@
         and decide which ones matter for it, right now, in this sentence.
       </p>
 
-      <p class="first-p">
+      <p>
         Consider the word <em>bank</em>. In "I sat by the river bank" it means
         something different from "I deposited money at the bank". A token's
         embedding is a fixed starting point; its meaning in context has to be
@@ -362,7 +365,7 @@
     <!-- ============================================================ -->
     <section class="chapter" id="transformer" aria-labelledby="transformer-title">
       <div class="chapter-head">
-        <span class="chapter-no">05</span>
+        <p class="chapter-eyebrow">Chapter 05 &middot; The anatomy</p>
         <h2 id="transformer-title">The transformer block</h2>
       </div>
       <p class="lede">
@@ -371,7 +374,7 @@
         every modern LLM.
       </p>
 
-      <p class="first-p">
+      <p>
         A transformer is a repeated <strong>block</strong>. Each block has two
         sublayers: a <strong>multi-head attention</strong> layer, which mixes
         information between tokens, and a <strong>feed-forward network</strong> (MLP),
@@ -454,8 +457,9 @@
 
     <!-- ============================================================ -->
     <section class="chapter" id="training" aria-labelledby="training-title">
+      <p class="part-label">Part II &middot; Making and running</p>
       <div class="chapter-head">
-        <span class="chapter-no">06</span>
+        <p class="chapter-eyebrow">Chapter 06 &middot; Making &amp; running</p>
         <h2 id="training-title">How models learn</h2>
       </div>
       <p class="lede">
@@ -464,7 +468,7 @@
         in the direction that reduces it.
       </p>
 
-      <p class="first-p">
+      <p>
         Pretraining uses a shockingly simple objective. Take a chunk of text,
         hide the next token, ask the model to predict it, and compare its
         probability distribution with the truth. The comparison is a
@@ -527,7 +531,7 @@
     <!-- ============================================================ -->
     <section class="chapter" id="posttraining" aria-labelledby="posttraining-title">
       <div class="chapter-head">
-        <span class="chapter-no">07</span>
+        <p class="chapter-eyebrow">Chapter 07 &middot; Making &amp; running</p>
         <h2 id="posttraining-title">From base model to assistant</h2>
       </div>
       <p class="lede">
@@ -536,7 +540,7 @@
         the bad ones is a second, smaller training phase.
       </p>
 
-      <p class="first-p">
+      <p>
         After pretraining you have a <strong>base model</strong>: give it "The
         capital of France is" and it continues "Paris". Give it a question and it
         might continue with more questions, because that is also a plausible
@@ -602,7 +606,7 @@
     <!-- ============================================================ -->
     <section class="chapter" id="inference" aria-labelledby="inference-title">
       <div class="chapter-head">
-        <span class="chapter-no">08</span>
+        <p class="chapter-eyebrow">Chapter 08 &middot; Making &amp; running</p>
         <h2 id="inference-title">Inference and sampling</h2>
       </div>
       <p class="lede">
@@ -611,7 +615,7 @@
         an outsized effect on how the model feels.
       </p>
 
-      <p class="first-p">
+      <p>
         The final layer projects the last token's vector onto the vocabulary,
         producing <strong>logits</strong> - one raw score per token, maybe 100k
         numbers. Softmax turns them into a probability distribution. Then you pick.
@@ -663,7 +667,7 @@
     <!-- ============================================================ -->
     <section class="chapter" id="context" aria-labelledby="context-title">
       <div class="chapter-head">
-        <span class="chapter-no">09</span>
+        <p class="chapter-eyebrow">Chapter 09 &middot; Making &amp; running</p>
         <h2 id="context-title">Context and memory</h2>
       </div>
       <p class="lede">
@@ -671,7 +675,7 @@
         about your situation has to fit in the context window, every single time.
       </p>
 
-      <p class="first-p">
+      <p>
         The <strong>context window</strong> is the maximum number of tokens the
         model can attend to in one forward pass: system prompt, chat history,
         retrieved documents, tool outputs and the question itself all share it.
@@ -724,8 +728,9 @@
 
     <!-- ============================================================ -->
     <section class="chapter" id="using" aria-labelledby="using-title">
+      <p class="part-label">Part III &middot; Using and trusting</p>
       <div class="chapter-head">
-        <span class="chapter-no">10</span>
+        <p class="chapter-eyebrow">Chapter 10 &middot; Using &amp; trusting</p>
         <h2 id="using-title">Using LLMs well</h2>
       </div>
       <p class="lede">
@@ -733,7 +738,7 @@
         loop are what turn next-token prediction into something that does work.
       </p>
 
-      <p class="first-p">
+      <p>
         The single best mental shift: a prompt is a <strong>specification</strong>,
         not a spell. State the task, hand over the relevant context, name the
         constraints, show the output shape (or an example), and say what "done"
@@ -816,7 +821,7 @@
     <!-- ============================================================ -->
     <section class="chapter" id="limits" aria-labelledby="limits-title">
       <div class="chapter-head">
-        <span class="chapter-no">11</span>
+        <p class="chapter-eyebrow">Chapter 11 &middot; Using &amp; trusting</p>
         <h2 id="limits-title">Where they fail</h2>
       </div>
       <p class="lede">
@@ -825,7 +830,7 @@
       </p>
 
       <h3>Hallucination</h3>
-      <p class="first-p">
+      <p>
         A model is optimized to produce a plausible continuation, not a true one.
         When it does not know something, "I don't know" is only one possible
         continuation among many - and often not the most likely one, because the
@@ -872,7 +877,7 @@
     <!-- ============================================================ -->
     <section class="chapter" id="efficiency" aria-labelledby="efficiency-title">
       <div class="chapter-head">
-        <span class="chapter-no">12</span>
+        <p class="chapter-eyebrow">Chapter 12 &middot; Using &amp; trusting</p>
         <h2 id="efficiency-title">Speed and efficiency</h2>
       </div>
       <p class="lede">
@@ -880,7 +885,7 @@
         engineering around LLMs is about moving fewer numbers through memory.
       </p>
 
-      <p class="first-p">
+      <p>
         Inference is usually <strong>memory-bandwidth bound</strong>: generating
         each token requires reading billions of weights from memory, and the math
         is comparatively cheap. That single fact explains most of the optimization
@@ -930,7 +935,7 @@
     <!-- ============================================================ -->
     <section class="chapter" id="safety" aria-labelledby="safety-title">
       <div class="chapter-head">
-        <span class="chapter-no">13</span>
+        <p class="chapter-eyebrow">Chapter 13 &middot; Using &amp; trusting</p>
         <h2 id="safety-title">Safety and alignment</h2>
       </div>
       <p class="lede">
@@ -939,7 +944,7 @@
         It is an open engineering problem, not a solved checkbox.
       </p>
 
-      <p class="first-p">
+      <p>
         The goals are usually stated as <strong>helpful, honest and
         harmless</strong>. Training-time methods - SFT on safe demonstrations,
         preference learning, rule-based feedback, red-teaming - shape the model's
@@ -992,7 +997,7 @@
     <!-- ============================================================ -->
     <section class="chapter" id="glossary" aria-labelledby="glossary-title">
       <div class="chapter-head">
-        <span class="chapter-no">REF</span>
+        <p class="chapter-eyebrow">Reference</p>
         <h2 id="glossary-title">Glossary</h2>
       </div>
       <p class="lede">
@@ -1051,7 +1056,7 @@
     <!-- ============================================================ -->
     <section class="chapter" id="quiz" aria-labelledby="quiz-title">
       <div class="chapter-head">
-        <span class="chapter-no">QUIZ</span>
+        <p class="chapter-eyebrow">Quiz</p>
         <h2 id="quiz-title">Check yourself</h2>
       </div>
       <p class="lede">
@@ -1154,7 +1159,7 @@
     <!-- ============================================================ -->
     <section class="chapter" id="cheatsheet" aria-labelledby="cheatsheet-title">
       <div class="chapter-head">
-        <span class="chapter-no">TL;DR</span>
+        <p class="chapter-eyebrow">TL;DR</p>
         <h2 id="cheatsheet-title">One-page summary</h2>
       </div>
       <p class="lede">
