@@ -9,8 +9,13 @@
  *
  * One question at a time. Picking an answer marks the chosen option and
  * the correct one, explains why in an aria-live region, then offers a
- * Next button. At the end there is a score, a friendly verdict, and a
- * Try again button that reshuffles the question order.
+ * Next button. Each attempt shuffles the question order and the
+ * options within each question (with the answer key remapped, balanced
+ * across positions - see LLMGuide.lib.prepareQuizAttempt). At the end
+ * there is a friendly verdict and a review list of every missed
+ * question with its explanation and a link back to its chapter, plus
+ * a Try again button for a fresh shuffle. No running score is shown
+ * while answering.
  */
 (function () {
   "use strict";
@@ -59,18 +64,36 @@
   function copyQuestions(questions) {
     var copy = [];
     for (var i = 0; i < questions.length; i++) {
-      copy.push({
+      var item = {
         q: questions[i].q,
         options: questions[i].options.slice(),
         answer: questions[i].answer,
         why: questions[i].why
-      });
+      };
+      if (questions[i].chapter) item.chapter = questions[i].chapter;
+      if (questions[i].chapterLabel) item.chapterLabel = questions[i].chapterLabel;
+      copy.push(item);
     }
     return copy;
   }
 
-  /* Keep only well-formed questions. Returns null if nothing usable remains. */
+  function getLib() {
+    return window.LLMGuide && window.LLMGuide.lib ? window.LLMGuide.lib : null;
+  }
+
+  /*
+   * Keep only well-formed questions. Returns null if nothing usable
+   * remains. Prefers the shared pure helper in LLMGuide.lib; the local
+   * copy mirrors it (validate the key against the original options and
+   * remap it while empty options are dropped) so the demo still works
+   * if lib.js failed to load. Either way the key can never be silently
+   * re-keyed to a different option when options are filtered.
+   */
   function normalizeQuestions(raw) {
+    var lib = getLib();
+    if (lib && typeof lib.normalizeQuestions === "function") {
+      return lib.normalizeQuestions(raw);
+    }
     if (!Array.isArray(raw)) return null;
     var out = [];
     for (var i = 0; i < raw.length; i++) {
@@ -79,7 +102,19 @@
       var qText = typeof item.q === "string" ? item.q.trim() : "";
       if (!qText || !Array.isArray(item.options)) continue;
 
+      var answerIndex = item.answer;
+      if (
+        typeof answerIndex !== "number" ||
+        !isFinite(answerIndex) ||
+        Math.floor(answerIndex) !== answerIndex ||
+        answerIndex < 0 ||
+        answerIndex >= item.options.length
+      ) {
+        continue;
+      }
+
       var options = [];
+      var answer = -1;
       for (var k = 0; k < item.options.length; k++) {
         var rawOpt = item.options[k];
         var optText =
@@ -88,29 +123,100 @@
             : rawOpt === null || rawOpt === undefined
               ? ""
               : String(rawOpt).trim();
-        if (optText) options.push(optText);
+        if (!optText) continue;
+        if (k === answerIndex) answer = options.length;
+        options.push(optText);
       }
-      if (options.length < 2) continue;
+      if (options.length < 2 || answer < 0) continue;
 
-      var answerIndex = item.answer;
-      if (
-        typeof answerIndex !== "number" ||
-        !isFinite(answerIndex) ||
-        Math.floor(answerIndex) !== answerIndex ||
-        answerIndex < 0 ||
-        answerIndex >= options.length
-      ) {
-        continue;
-      }
-
-      out.push({
+      var question = {
         q: qText,
         options: options,
-        answer: answerIndex,
+        answer: answer,
         why: typeof item.why === "string" ? item.why.trim() : ""
-      });
+      };
+      if (typeof item.chapter === "string" && /^[A-Za-z][A-Za-z0-9_-]*$/.test(item.chapter.trim())) {
+        question.chapter = item.chapter.trim();
+      }
+      if (typeof item.chapterLabel === "string" && item.chapterLabel.trim()) {
+        question.chapterLabel = item.chapterLabel.trim();
+      }
+      out.push(question);
     }
     return out.length ? out : null;
+  }
+
+  /* Chapters a question can link back to, by anchor id and title. */
+  var CHAPTERS = {
+    "big-picture": "The big picture",
+    tokens: "Tokens: the atoms of text",
+    embeddings: "Embeddings: meaning as coordinates",
+    attention: "Attention: how tokens talk to each other",
+    transformer: "The transformer block",
+    training: "How models learn",
+    posttraining: "From base model to assistant",
+    inference: "Inference and sampling",
+    context: "Context and memory",
+    using: "Using LLMs well",
+    limits: "Where they fail",
+    efficiency: "Speed and efficiency",
+    safety: "Safety and alignment"
+  };
+
+  /*
+   * Which chapter a question belongs to. Question data carries no
+   * chapter field, so this maps the current bank (and the built-in
+   * fallback set) by distinctive wording; an explicit valid `chapter`
+   * on the question wins. Substring rules run most-specific first.
+   */
+  var CHAPTER_RULES = [
+    ["prompt injection", "safety"],
+    ["mixture-of-experts", "efficiency"],
+    ["mixture of experts", "efficiency"],
+    ["hallucinate", "limits"],
+    ["confident answer that turns out to be wrong", "limits"],
+    ["rag improves", "using"],
+    ["tone, format and refusal", "posttraining"],
+    ["kv cache", "context"],
+    ["top-p", "inference"],
+    ["temperature", "inference"],
+    ["causal mask", "attention"],
+    ["what does the query do", "attention"],
+    ["embedding vector", "embeddings"],
+    ["core training objective", "training"],
+    ["when it writes a reply", "big-picture"],
+    ["strawberry", "tokens"],
+    ["tokenizer splits", "tokens"],
+    ["token", "tokens"]
+  ];
+
+  function chapterForQuestion(question) {
+    if (question.chapter && CHAPTERS[question.chapter]) {
+      return {
+        id: question.chapter,
+        label: question.chapterLabel || CHAPTERS[question.chapter]
+      };
+    }
+    var text = (question.q || "").toLowerCase();
+    for (var i = 0; i < CHAPTER_RULES.length; i++) {
+      if (text.indexOf(CHAPTER_RULES[i][0]) !== -1) {
+        var id = CHAPTER_RULES[i][1];
+        return { id: id, label: CHAPTERS[id] };
+      }
+    }
+    return null;
+  }
+
+  function withChapterInfo(questions) {
+    return questions.map(function (question) {
+      var copy = copyQuestions([question])[0];
+      var chapter = chapterForQuestion(copy);
+      if (chapter) {
+        copy.chapter = chapter.id;
+        copy.chapterLabel = chapter.label;
+      }
+      return copy;
+    });
   }
 
   function loadQuestions(root) {
@@ -132,7 +238,7 @@
   }
 
   function makeRng(seed) {
-    var lib = window.LLMGuide && window.LLMGuide.lib ? window.LLMGuide.lib : null;
+    var lib = getLib();
     if (lib && typeof lib.mulberry32 === "function") {
       return lib.mulberry32(seed >>> 0);
     }
@@ -140,6 +246,8 @@
   }
 
   function shuffled(items, rng) {
+    var lib = getLib();
+    if (lib && typeof lib.shuffle === "function") return lib.shuffle(items, rng);
     var copy = items.slice();
     for (var i = copy.length - 1; i > 0; i--) {
       var j = Math.floor(rng() * (i + 1));
@@ -150,12 +258,59 @@
     return copy;
   }
 
-  function sameOrder(a, b) {
+  /*
+   * One attempt: shuffled question order, shuffled distractors, and the
+   * correct answer placed at a balanced position (no position holds the
+   * key for more than ceil(n / positions) questions). Prefers the pure
+   * helper in LLMGuide.lib; the local copy keeps the same guarantees
+   * if lib.js failed to load.
+   */
+  function prepareAttempt(questions, rng) {
+    var lib = getLib();
+    if (lib && typeof lib.prepareQuizAttempt === "function") {
+      var prepared = lib.prepareQuizAttempt(questions, rng);
+      if (prepared && prepared.length) return prepared;
+    }
+    var normalized = normalizeQuestions(questions);
+    if (!normalized) return [];
+    var positions = 2;
+    normalized.forEach(function (question) {
+      if (question.options.length > positions) positions = question.options.length;
+    });
+    var slots = shuffled(
+      normalized.map(function (_question, idx) {
+        return idx % positions;
+      }),
+      rng
+    );
+    return shuffled(normalized, rng).map(function (question, idx) {
+      var correct = question.options[question.answer];
+      var distractors = shuffled(
+        question.options.filter(function (_opt, optIdx) {
+          return optIdx !== question.answer;
+        }),
+        rng
+      );
+      var target = slots[idx] % question.options.length;
+      var options = distractors.slice();
+      options.splice(target, 0, correct);
+      var copy = copyQuestions([question])[0];
+      copy.options = options;
+      copy.answer = target;
+      return copy;
+    });
+  }
+
+  function sameAttempt(a, b) {
     if (a.length !== b.length) return false;
     for (var i = 0; i < a.length; i++) {
-      if (a[i] !== b[i]) return false;
+      if (a[i].q !== b[i].q || a[i].answer !== b[i].answer) return false;
     }
     return true;
+  }
+
+  function attemptSeed(attemptNumber) {
+    return ((Date.now() >>> 0) ^ Math.imul(attemptNumber + 1, 2654435761) ^ 0x9e3779b9) >>> 0;
   }
 
   function verdictFor(score, total) {
@@ -168,31 +323,31 @@
     var ratio = score / total;
     if (ratio >= 1) {
       return {
-        title: "Perfect score \u2014 outstanding.",
-        text: "You clearly know your tokens from your transformers. If you\u2019d like a tougher round, hit Try again \u2014 the questions will come back in a different order."
+        title: "Perfect \u2014 outstanding.",
+        text: "You got every question right this time, so there\u2019s nothing to revisit below. If you\u2019d like a tougher round, hit Try again \u2014 the questions and answer positions will come back in a fresh shuffle."
       };
     }
     if (ratio >= 0.75) {
       return {
         title: "Solid \u2014 you clearly know your tokens from your transformers.",
-        text: "Most of the big ideas have landed. The explanations under the questions you missed are the ones worth a second look \u2014 then try again to check they\u2019ve stuck."
+        text: "Most of the big ideas have landed. The questions you missed are listed below with their explanations and a link back to the chapter \u2014 start there, then try again to check they\u2019ve stuck."
       };
     }
     if (ratio >= 0.5) {
       return {
         title: "Good going \u2014 the main ideas are landing.",
-        text: "You\u2019ve got the shape of how these models work. A quick skim back over the explanations you found tricky, then another shuffle, should push this higher."
+        text: "You\u2019ve got the shape of how these models work. The questions you missed are listed below with their explanations and a chapter link \u2014 a quick skim back over those, then another shuffle, should push this higher."
       };
     }
     if (ratio > 0) {
       return {
         title: "A good start.",
-        text: "Nobody absorbs all of this in one pass. Skim the explanations after each answer, then Try again \u2014 seeing the same ideas in a fresh order helps them stick."
+        text: "Nobody absorbs all of this in one pass. The questions you missed are listed below with their explanations and a chapter link \u2014 skim those, then Try again; seeing the same ideas in a fresh order helps them stick."
       };
     }
     return {
       title: "Everyone starts somewhere.",
-      text: "No worries at all \u2014 that\u2019s what the explanations are for. Read through them as you go, then try again. It\u2019s surprising how much sticks the second time round."
+      text: "No worries at all \u2014 that\u2019s what the explanations are for. Every question you missed is listed below with its explanation and a link to re-read its chapter, then try again. It\u2019s surprising how much sticks the second time round."
     };
   }
 
@@ -210,7 +365,7 @@
     var uid = instanceCount;
 
     var loaded = loadQuestions(root);
-    var baseQuestions = loaded.questions;
+    var baseQuestions = withChapterInfo(loaded.questions);
 
     /* Allow re-initialisation without duplicating the demo. The embedded
        JSON <script> is left in place (it is inert) so data stays readable. */
@@ -242,9 +397,7 @@
 
     var progressRow = makeEl("div", "quiz-progress-row");
     var progressText = makeEl("p", "quiz-progress-text", "");
-    var scoreText = makeEl("p", "quiz-score-text", "Score: 0");
     progressRow.appendChild(progressText);
-    progressRow.appendChild(scoreText);
     body.appendChild(progressRow);
 
     var meter = makeEl("div", "meter quiz-meter");
@@ -309,10 +462,15 @@
     var percentValue = makeEl("div", "stat-value", "");
     var percentStat = makeEl("div", "stat");
     percentStat.appendChild(percentValue);
-    percentStat.appendChild(makeEl("div", "stat-label", "Your score"));
+    percentStat.appendChild(makeEl("div", "stat-label", "Share correct"));
     stats.appendChild(scoreStat);
     stats.appendChild(percentStat);
     resultsView.appendChild(stats);
+
+    /* Review list: every missed question, filled in by showResults. */
+    var reviewWrap = makeEl("div", "quiz-review");
+    reviewWrap.hidden = true;
+    resultsView.appendChild(reviewWrap);
 
     var resultsActions = makeEl("div", "quiz-results-actions btn-row");
     var tryAgainBtn = makeEl("button", "btn btn--primary quiz-try-again", "Try again");
@@ -324,7 +482,7 @@
       makeEl(
         "p",
         "demo-note quiz-results-note",
-        "The questions will come back in a different order \u2014 same questions, same explanations, fresh shuffle."
+        "The questions and answer positions will come back in a fresh shuffle \u2014 same questions, same explanations."
       )
     );
 
@@ -334,16 +492,19 @@
       makeEl(
         "p",
         "demo-note quiz-note",
-        "No timer and no pressure \u2014 this is just a friendly check. Read the explanation after every answer, right or wrong."
+        "No timer and no pressure \u2014 this is just a friendly check, with no running score while you answer. At the end you\u2019ll see how many you got right, plus the explanation and a chapter link for anything you missed. Read the explanation after every answer, right or wrong."
       )
     );
 
     root.appendChild(wrap);
 
     /* ---------------- State ---------------- */
-    var order = baseQuestions.slice();
+    var order = prepareAttempt(baseQuestions, makeRng(attemptSeed(0)));
+    if (!order.length) order = copyQuestions(baseQuestions);
     var index = 0;
     var score = 0;
+    var answeredCount = 0;
+    var records = [];
     var answered = false;
     var attempt = 0;
 
@@ -353,14 +514,19 @@
       meter.setAttribute("aria-valuenow", String(Math.round(clamped)));
     }
 
+    /* Meter basis is "answered" throughout: it only moves when a
+       question is answered, never merely because a new one is shown. */
+    function updateAnsweredMeter() {
+      updateMeter(order.length ? (answeredCount / order.length) * 100 : 0);
+    }
+
     function renderQuestion(moveFocus) {
       var current = order[index];
       answered = false;
 
       progressText.textContent =
         "Question " + (index + 1) + " of " + order.length;
-      scoreText.textContent = "Score: " + score;
-      updateMeter(order.length ? (index / order.length) * 100 : 0);
+      updateAnsweredMeter();
 
       questionEl.textContent = current.q;
       optionsEl.textContent = "";
@@ -409,6 +575,12 @@
       var current = order[index];
       var isCorrect = chosenIndex === current.answer;
       if (isCorrect) score += 1;
+      answeredCount += 1;
+      records.push({
+        question: current,
+        chosenIndex: chosenIndex,
+        isCorrect: isCorrect
+      });
 
       var buttons = optionsEl.children;
       for (var i = 0; i < buttons.length; i++) {
@@ -429,8 +601,7 @@
         }
       }
 
-      scoreText.textContent = "Score: " + score;
-      updateMeter(order.length ? ((index + 1) / order.length) * 100 : 100);
+      updateAnsweredMeter();
 
       feedback.dataset.result = isCorrect ? "correct" : "wrong";
       feedbackTitle.textContent = isCorrect
@@ -450,12 +621,83 @@
       nextBtn.focus();
     }
 
+    function renderReview() {
+      reviewWrap.textContent = "";
+      var missed = records.filter(function (record) {
+        return !record.isCorrect;
+      });
+
+      if (!missed.length) {
+        reviewWrap.appendChild(
+          makeEl(
+            "p",
+            "quiz-review-empty",
+            "Nothing to revisit \u2014 you answered every question correctly this time."
+          )
+        );
+        reviewWrap.hidden = false;
+        return;
+      }
+
+      reviewWrap.appendChild(
+        makeEl(
+          "h4",
+          "quiz-review-title",
+          "Questions to revisit (" + missed.length + ")"
+        )
+      );
+
+      var list = makeEl("ul", "quiz-review-list");
+      missed.forEach(function (record) {
+        var question = record.question;
+        var item = makeEl("li", "quiz-review-item");
+
+        item.appendChild(makeEl("p", "quiz-review-question", question.q));
+
+        var meta = makeEl("p", "quiz-review-meta", "");
+        meta.appendChild(
+          makeEl(
+            "span",
+            "quiz-review-your",
+            "Your answer: " + question.options[record.chosenIndex]
+          )
+        );
+        meta.appendChild(
+          makeEl(
+            "span",
+            "quiz-review-correct",
+            "Correct answer: " + question.options[question.answer]
+          )
+        );
+        item.appendChild(meta);
+
+        item.appendChild(
+          makeEl(
+            "p",
+            "quiz-review-why",
+            question.why || "The correct answer is: " + question.options[question.answer]
+          )
+        );
+
+        var chapter = chapterForQuestion(question);
+        if (chapter) {
+          var link = makeEl("a", "quiz-review-link", "Re-read chapter: " + chapter.label);
+          link.setAttribute("href", "#" + chapter.id);
+          item.appendChild(link);
+        }
+
+        list.appendChild(item);
+      });
+
+      reviewWrap.appendChild(list);
+      reviewWrap.hidden = false;
+    }
+
     function showResults() {
       questionView.hidden = true;
       resultsView.hidden = false;
 
       progressText.textContent = "Quiz complete";
-      scoreText.textContent = "Score: " + score + " / " + order.length;
       updateMeter(100);
 
       var pct = order.length ? Math.round((score / order.length) * 100) : 0;
@@ -465,6 +707,8 @@
       var verdict = verdictFor(score, order.length);
       resultsTitle.textContent = verdict.title;
       resultsText.textContent = verdict.text;
+
+      renderReview();
 
       resultsTitle.focus();
     }
@@ -480,19 +724,26 @@
 
     tryAgainBtn.addEventListener("click", function () {
       attempt += 1;
-      var seed = (Date.now() >>> 0) ^ Math.imul(attempt + 1, 2654435761);
-      var nextOrder = shuffled(baseQuestions, makeRng(seed >>> 0));
+      var seed = attemptSeed(attempt);
+      var nextOrder = prepareAttempt(baseQuestions, makeRng(seed));
+      if (!nextOrder.length) nextOrder = copyQuestions(baseQuestions);
 
-      /* Reshuffle if we happen to land on exactly the same order again. */
+      /* Reshuffle if we happen to land on exactly the same attempt again. */
       var tries = 0;
-      while (order.length > 1 && sameOrder(nextOrder, order) && tries < 5) {
+      while (order.length > 1 && sameAttempt(nextOrder, order) && tries < 5) {
         tries += 1;
-        nextOrder = shuffled(baseQuestions, makeRng((seed + tries * 1013904223) >>> 0));
+        nextOrder = prepareAttempt(
+          baseQuestions,
+          makeRng((seed + tries * 1013904223) >>> 0)
+        );
+        if (!nextOrder.length) nextOrder = copyQuestions(baseQuestions);
       }
 
       order = nextOrder;
       index = 0;
       score = 0;
+      answeredCount = 0;
+      records = [];
 
       resultsView.hidden = true;
       questionView.hidden = false;

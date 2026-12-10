@@ -141,6 +141,148 @@ test("formatBytes uses binary units", () => {
   assert.equal(lib.formatBytes(1024 * 1024 * 1024 * 4), "4.0 GB");
 });
 
+test("shuffle is a pure permutation and does not mutate its input", () => {
+  const input = [1, 2, 3, 4, 5, 6, 7, 8];
+  const out = lib.shuffle(input, lib.mulberry32(7));
+  assert.deepEqual(input, [1, 2, 3, 4, 5, 6, 7, 8]);
+  assert.deepEqual([...out].sort((a, b) => a - b), input);
+  assert.deepEqual(lib.shuffle(input, lib.mulberry32(7)), out, "same seed, same shuffle");
+  assert.deepEqual(lib.shuffle([], lib.mulberry32(1)), []);
+  assert.deepEqual(lib.shuffle(["only"], lib.mulberry32(1)), ["only"]);
+});
+
+test("normalizeQuestions remaps the answer when a leading option is empty", () => {
+  const out = lib.normalizeQuestions([
+    { q: "  Pick one? ", options: ["", " wrong ", "right", "other"], answer: 2, why: " because " }
+  ]);
+  assert.deepEqual(out, [
+    { q: "Pick one?", options: ["wrong", "right", "other"], answer: 1, why: "because" }
+  ]);
+});
+
+test("normalizeQuestions never re-keys to a different option text", () => {
+  // Empty option after the key: key stays on the same text at index 0.
+  const after = lib.normalizeQuestions([
+    { q: "Q?", options: ["right", "", "wrong"], answer: 0, why: "" }
+  ]);
+  assert.equal(after[0].options[after[0].answer], "right");
+  assert.deepEqual(after[0].options, ["right", "wrong"]);
+
+  // Empty correct option: the question is dropped, not re-keyed.
+  const dropped = lib.normalizeQuestions([
+    { q: "Q?", options: ["wrong", "   ", "also wrong"], answer: 1, why: "" },
+    { q: "Kept?", options: ["a", "b"], answer: 1, why: "" }
+  ]);
+  assert.deepEqual(dropped.map((q) => q.q), ["Kept?"]);
+
+  // Out-of-range keys are validated against the original options.
+  assert.equal(
+    lib.normalizeQuestions([{ q: "Q?", options: ["", "a", "b"], answer: 3, why: "" }]),
+    null
+  );
+  assert.equal(lib.normalizeQuestions("not an array"), null);
+  assert.equal(lib.normalizeQuestions([]), null);
+});
+
+test("normalizeQuestions preserves a valid chapter slug only", () => {
+  const out = lib.normalizeQuestions([
+    { q: "Q?", options: ["a", "b"], answer: 0, why: "", chapter: " tokens ", chapterLabel: "Tokens" },
+    { q: "Q2?", options: ["a", "b"], answer: 0, why: "", chapter: "not a slug!" }
+  ]);
+  assert.equal(out[0].chapter, "tokens");
+  assert.equal(out[0].chapterLabel, "Tokens");
+  assert.equal(out[1].chapter, undefined);
+});
+
+test("shuffleQuestionOptions remaps the key to the same option text", () => {
+  const question = { q: "Q?", options: ["a", "b", "c", "d"], answer: 2, why: "why", chapter: "tokens" };
+  for (const seed of [1, 2, 3, 42, 99]) {
+    const out = lib.shuffleQuestionOptions(question, lib.mulberry32(seed));
+    assert.equal(out.options[out.answer], "c");
+    assert.deepEqual([...out.options].sort(), ["a", "b", "c", "d"]);
+    assert.equal(out.chapter, "tokens");
+  }
+  assert.deepEqual(question.options, ["a", "b", "c", "d"], "input not mutated");
+  assert.equal(question.answer, 2);
+  assert.throws(
+    () => lib.shuffleQuestionOptions({ q: "Q?", options: ["a"], answer: 0 }, lib.mulberry32(1)),
+    /invalid/
+  );
+});
+
+test("prepareQuizAttempt keeps no answer position above 40% (14 questions)", () => {
+  // Mirror the authored bank's bias: every key starts at index 1.
+  const bank = Array.from({ length: 14 }, (_q, i) => ({
+    q: `Question ${i + 1}?`,
+    options: [`correct ${i}`, `wrong ${i}a`, `wrong ${i}b`, `wrong ${i}c`],
+    answer: 0,
+    why: `why ${i}`
+  }));
+  const biased = bank.map((q) => ({ ...q, options: [q.options[1], q.options[0], q.options[2], q.options[3]], answer: 1 }));
+
+  for (const seed of [1, 2, 3, 4, 5, 42, 1234, 987654]) {
+    const attempt = lib.prepareQuizAttempt(biased, lib.mulberry32(seed));
+    assert.equal(attempt.length, 14);
+    const counts = [0, 0, 0, 0];
+    for (const question of attempt) {
+      counts[question.answer] += 1;
+      const n = Number(question.q.match(/\d+/)[0]) - 1;
+      assert.equal(question.options[question.answer], `correct ${n}`, "key text preserved");
+      assert.deepEqual(
+        [...question.options].sort(),
+        [...biased[n].options].sort(),
+        "options are a permutation of the originals"
+      );
+    }
+    for (const count of counts) {
+      assert.ok(count <= Math.floor(0.4 * 14), `position count ${count} exceeds 40% of 14 (seed ${seed})`);
+    }
+    assert.ok(Math.max(...counts) <= 4, `balanced placement caps at ceil(14/4)=4 (seed ${seed})`);
+  }
+
+  // Attempts are reshuffled: different seeds move at least some keys.
+  const first = lib.prepareQuizAttempt(biased, lib.mulberry32(1));
+  const second = lib.prepareQuizAttempt(biased, lib.mulberry32(2));
+  assert.notDeepEqual(
+    first.map((q) => q.answer),
+    second.map((q) => q.answer),
+    "answer positions differ between attempts"
+  );
+  assert.deepEqual(lib.prepareQuizAttempt(null, lib.mulberry32(1)), []);
+  assert.deepEqual(lib.prepareQuizAttempt([], lib.mulberry32(1)), []);
+});
+
+test("the question bank in index.html prepares to a balanced attempt", () => {
+  const fs = require("node:fs");
+  const path = require("node:path");
+  const html = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
+  const match = html.match(/<script type="application\/json" class="quiz-data">([\s\S]*?)<\/script>/);
+  assert.ok(match, "quiz-data block found");
+  const bank = lib.normalizeQuestions(JSON.parse(match[1]));
+  assert.equal(bank.length, 14);
+
+  for (const seed of [1, 7, 42, 20261209]) {
+    const attempt = lib.prepareQuizAttempt(bank, lib.mulberry32(seed));
+    assert.equal(attempt.length, 14);
+    const counts = [0, 0, 0, 0];
+    const byText = new Map(bank.map((q) => [q.q, q]));
+    for (const question of attempt) {
+      counts[question.answer] += 1;
+      const original = byText.get(question.q);
+      assert.ok(original, `attempt question comes from the bank: ${question.q}`);
+      assert.equal(
+        question.options[question.answer],
+        original.options[original.answer],
+        "correct option text preserved after shuffling"
+      );
+    }
+    assert.ok(
+      Math.max(...counts) <= Math.floor(0.4 * 14),
+      `no position exceeds 40% of 14 (seed ${seed}, counts ${counts})`
+    );
+  }
+});
+
 test("formatCount abbreviates large counts", () => {
   assert.equal(lib.formatCount(999), "999");
   assert.equal(lib.formatCount(1500), "1.5k");

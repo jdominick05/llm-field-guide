@@ -250,8 +250,176 @@
     return String(n);
   }
 
+  /* ------------------------------------------------------------------ *
+   * Quiz helpers: shuffle, normalise and prepare an attempt.
+   *
+   * Questions have the shape
+   *   { q, options: [...], answer: <index into options>, why, chapter? }
+   * `chapter` is an optional anchor id (without "#") used for re-read
+   * links; it is preserved when it looks like a plain slug.
+   * ------------------------------------------------------------------ */
+
+  function shuffle(items, rng) {
+    var rand = typeof rng === "function" ? rng : Math.random;
+    var copy = items.slice();
+    for (var i = copy.length - 1; i > 0; i--) {
+      var j = Math.floor(rand() * (i + 1));
+      var tmp = copy[i];
+      copy[i] = copy[j];
+      copy[j] = tmp;
+    }
+    return copy;
+  }
+
+  function isChapterSlug(value) {
+    return typeof value === "string" && /^[A-Za-z][A-Za-z0-9_-]*$/.test(value.trim());
+  }
+
+  /*
+   * Keep only well-formed questions. Returns null if nothing usable
+   * remains. Empty options are dropped while tracking the original
+   * indices, so the answer key is remapped to the same option text -
+   * never silently re-keyed to a different option. A question whose
+   * correct option is itself empty (or out of range) is dropped.
+   */
+  function normalizeQuestions(raw) {
+    if (!Array.isArray(raw)) return null;
+    var out = [];
+    for (var i = 0; i < raw.length; i++) {
+      var item = raw[i];
+      if (!item || typeof item !== "object") continue;
+      var qText = typeof item.q === "string" ? item.q.trim() : "";
+      if (!qText || !Array.isArray(item.options)) continue;
+
+      var answerIndex = item.answer;
+      if (
+        typeof answerIndex !== "number" ||
+        !isFinite(answerIndex) ||
+        Math.floor(answerIndex) !== answerIndex ||
+        answerIndex < 0 ||
+        answerIndex >= item.options.length
+      ) {
+        continue;
+      }
+
+      var options = [];
+      var answer = -1;
+      for (var k = 0; k < item.options.length; k++) {
+        var rawOpt = item.options[k];
+        var optText =
+          typeof rawOpt === "string"
+            ? rawOpt.trim()
+            : rawOpt === null || rawOpt === undefined
+              ? ""
+              : String(rawOpt).trim();
+        if (!optText) continue;
+        if (k === answerIndex) answer = options.length;
+        options.push(optText);
+      }
+      if (options.length < 2 || answer < 0) continue;
+
+      var question = {
+        q: qText,
+        options: options,
+        answer: answer,
+        why: typeof item.why === "string" ? item.why.trim() : ""
+      };
+      if (isChapterSlug(item.chapter)) question.chapter = item.chapter.trim();
+      if (typeof item.chapterLabel === "string" && item.chapterLabel.trim()) {
+        question.chapterLabel = item.chapterLabel.trim();
+      }
+      out.push(question);
+    }
+    return out.length ? out : null;
+  }
+
+  function copyQuestion(question) {
+    var copy = {};
+    for (var key in question) {
+      if (Object.prototype.hasOwnProperty.call(question, key)) copy[key] = question[key];
+    }
+    copy.options = question.options.slice();
+    return copy;
+  }
+
+  /*
+   * Shuffle one question's options, remapping `answer` so it still
+   * points at the same option text. The input is not mutated.
+   */
+  function shuffleQuestionOptions(question, rng) {
+    if (
+      !question ||
+      !Array.isArray(question.options) ||
+      question.options.length < 2 ||
+      typeof question.answer !== "number" ||
+      !isFinite(question.answer) ||
+      Math.floor(question.answer) !== question.answer ||
+      question.answer < 0 ||
+      question.answer >= question.options.length
+    ) {
+      throw new Error("shuffleQuestionOptions: invalid question");
+    }
+    var order = shuffle(
+      question.options.map(function (_opt, idx) {
+        return idx;
+      }),
+      rng
+    );
+    var copy = copyQuestion(question);
+    copy.options = order.map(function (idx) {
+      return question.options[idx];
+    });
+    copy.answer = order.indexOf(question.answer);
+    return copy;
+  }
+
+  /*
+   * Prepare one quiz attempt from (raw or normalised) questions:
+   * question order is shuffled, distractors are shuffled, and the
+   * correct answer is placed at a balanced target position. Targets
+   * cycle through all positions in a shuffled order, so for a bank
+   * where every question has the same number of options no position
+   * holds the key for more than ceil(n / positions) questions - for
+   * the 14 four-option questions in index.html that is 4 of 14
+   * (about 29%), safely under 40%, on every attempt.
+   */
+  function prepareQuizAttempt(questions, rng) {
+    var rand = typeof rng === "function" ? rng : Math.random;
+    var normalized = normalizeQuestions(questions);
+    if (!normalized) return [];
+
+    var positions = normalized.reduce(function (max, question) {
+      return Math.max(max, question.options.length);
+    }, 2);
+    var slots = normalized.map(function (_question, idx) {
+      return idx % positions;
+    });
+    slots = shuffle(slots, rand);
+
+    return shuffle(normalized, rand).map(function (question, idx) {
+      var correct = question.options[question.answer];
+      var distractors = shuffle(
+        question.options.filter(function (_opt, optIdx) {
+          return optIdx !== question.answer;
+        }),
+        rand
+      );
+      var target = slots[idx] % question.options.length;
+      var options = distractors.slice();
+      options.splice(target, 0, correct);
+      var copy = copyQuestion(question);
+      copy.options = options;
+      copy.answer = target;
+      return copy;
+    });
+  }
+
   return {
     mulberry32: mulberry32,
+    shuffle: shuffle,
+    normalizeQuestions: normalizeQuestions,
+    shuffleQuestionOptions: shuffleQuestionOptions,
+    prepareQuizAttempt: prepareQuizAttempt,
     softmax: softmax,
     topK: topK,
     topP: topP,
