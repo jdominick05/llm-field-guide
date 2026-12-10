@@ -206,7 +206,7 @@
       '<div class="bp">' +
         '<div class="bp-hero">' +
           '<p class="bp-eyebrow">[01] &middot; The big picture</p>' +
-          '<h2 class="bp-title" id="' + ids.title + '">It only ever predicts what comes next.</h2>' +
+          '<h1 class="bp-title" id="' + ids.title + '">It only ever predicts what comes next.</h1>' +
           '<p class="bp-lede">Strip away the chat bubble and an LLM is a machine that ' +
             'assigns probabilities to what might come next in a piece of text. ' +
             'Don&rsquo;t take our word for it &mdash; run the loop yourself:</p>' +
