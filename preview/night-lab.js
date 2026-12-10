@@ -11,6 +11,62 @@
   var scene = document.querySelector("[data-scene]");
   if (!scene) return;
 
+  /* ------------------------------------------------------------------ *
+   * Theme
+   *
+   * The page follows the system by default. The inline script in <head>
+   * applies a saved choice before first paint; this keeps the toggle labels
+   * and the saved preference in sync.
+   * ------------------------------------------------------------------ */
+
+  var themeButtons = document.querySelectorAll("[data-theme-toggle]");
+  var darkQuery = window.matchMedia
+    ? window.matchMedia("(prefers-color-scheme: dark)")
+    : null;
+
+  function resolvedTheme() {
+    var set = document.documentElement.getAttribute("data-theme");
+    if (set === "light" || set === "dark") return set;
+    return darkQuery && darkQuery.matches ? "dark" : "light";
+  }
+
+  function syncThemeButtons() {
+    var next = resolvedTheme() === "dark" ? "light" : "dark";
+    Array.prototype.forEach.call(themeButtons, function (button) {
+      button.textContent = next === "dark" ? "Dark" : "Light";
+      button.setAttribute("aria-label", "Switch to " + next + " theme");
+      button.setAttribute("title", "Switch to " + next + " theme");
+    });
+  }
+
+  function toggleTheme() {
+    var next = resolvedTheme() === "dark" ? "light" : "dark";
+    document.documentElement.setAttribute("data-theme", next);
+    try {
+      localStorage.setItem("llm-guide-theme", next);
+    } catch (err) {}
+    syncThemeButtons();
+  }
+
+  Array.prototype.forEach.call(themeButtons, function (button) {
+    button.addEventListener("click", toggleTheme);
+  });
+
+  if (darkQuery) {
+    if (typeof darkQuery.addEventListener === "function") {
+      darkQuery.addEventListener("change", syncThemeButtons);
+    } else if (typeof darkQuery.addListener === "function") {
+      darkQuery.addListener(syncThemeButtons);
+    }
+  }
+
+  syncThemeButtons();
+
+  /* The mobile index reuses the desktop nav, so the two can never drift. */
+  var sceneList = document.querySelector("[data-scene-list]");
+  var indexList = document.querySelector("[data-index-list]");
+  if (sceneList && indexList) indexList.innerHTML = sceneList.innerHTML;
+
   var input = scene.querySelector("#text-input");
   var tokensBox = scene.querySelector("[data-tokens]");
   var inspector = scene.querySelector("[data-inspector]");

@@ -3,56 +3,94 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Tokens - a night-lab prototype - The LLM Field Guide</title>
+  <title>Tokens - a visual-first prototype - The LLM Field Guide</title>
   <meta name="description" content="A visual-first prototype for The LLM Field Guide: type anything and watch it become tokens.">
   <meta name="robots" content="noindex">
-  <meta name="color-scheme" content="dark">
-  <meta name="theme-color" content="#07090a">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%2307090a'/%3E%3Crect x='14' y='14' width='36' height='36' fill='none' stroke='%23ffb35c' stroke-width='2'/%3E%3Crect x='28' y='28' width='8' height='8' fill='%23ffb35c'/%3E%3C/svg%3E">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#fbfbfb" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0c0c0c" media="(prefers-color-scheme: dark)">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23161616'/%3E%3Crect x='14' y='14' width='36' height='36' fill='none' stroke='%23fafafa' stroke-width='3'/%3E%3Crect x='24' y='24' width='7' height='7' fill='%233b5cf6'/%3E%3Crect x='34' y='24' width='7' height='7' fill='%233b5cf6'/%3E%3Crect x='24' y='34' width='7' height='7' fill='%233b5cf6'/%3E%3C/svg%3E">
+  <script>
+    (function () {
+      try {
+        var theme = localStorage.getItem("llm-guide-theme");
+        if (theme === "light" || theme === "dark") {
+          document.documentElement.setAttribute("data-theme", theme);
+        }
+      } catch (err) {}
+    })();
+  </script>
   <link rel="stylesheet" href="night-lab.css">
 </head>
 <body>
 <a class="skip-link" href="#scene">Skip to the scene</a>
 
-<div class="atmosphere" aria-hidden="true">
-  <div class="grid"></div>
-  <div class="glow"></div>
-</div>
-
-<header class="rail">
-  <a class="brand" href="../index.html" aria-label="The LLM Field Guide, current guide">
-    <span class="brand-mark" aria-hidden="true">LLM</span>
-    <span class="brand-name">Field Guide</span>
+<aside class="sidebar">
+  <a class="logo" href="../index.html" aria-label="The LLM Field Guide, current guide">
+    <svg class="logo-mark" width="24" height="30" viewBox="0 0 24 30" fill="none" aria-hidden="true">
+      <rect x="1" y="1" width="22" height="28" stroke="currentColor" stroke-width="2"></rect>
+      <rect x="6" y="7" width="5" height="5" fill="currentColor"></rect>
+      <rect x="13" y="7" width="5" height="5" fill="currentColor"></rect>
+      <rect x="6" y="14" width="5" height="5" fill="currentColor"></rect>
+      <rect x="13" y="14" width="5" height="5" stroke="currentColor" stroke-width="1"></rect>
+      <path d="M6 22h12" stroke="currentColor" stroke-width="1"></path>
+    </svg>
   </a>
 
-  <div class="rail-center" aria-hidden="true">
-    <span class="rail-no">02</span>
-    <span class="rail-slash">/</span>
-    <span class="rail-total">13</span>
-    <span class="rail-scene">Tokens</span>
-  </div>
+  <nav class="sidebar-nav" aria-label="Scenes">
+    <ol class="scene-list" data-scene-list>
+      <li><a class="scene-link" href="../index.html#big-picture"><span class="scene-no">[01]</span><span class="scene-name">The big picture</span></a></li>
+      <li class="is-current"><span class="scene-link" aria-current="page"><span class="scene-no">[02]</span><span class="scene-name">Tokens</span></span></li>
+      <li><a class="scene-link" href="../index.html#embeddings"><span class="scene-no">[03]</span><span class="scene-name">Embeddings</span></a></li>
+      <li><a class="scene-link" href="../index.html#attention"><span class="scene-no">[04]</span><span class="scene-name">Attention</span></a></li>
+      <li><a class="scene-link" href="../index.html#transformer"><span class="scene-no">[05]</span><span class="scene-name">The transformer block</span></a></li>
+      <li><a class="scene-link" href="../index.html#training"><span class="scene-no">[06]</span><span class="scene-name">How models learn</span></a></li>
+      <li><a class="scene-link" href="../index.html#posttraining"><span class="scene-no">[07]</span><span class="scene-name">Base to assistant</span></a></li>
+      <li><a class="scene-link" href="../index.html#inference"><span class="scene-no">[08]</span><span class="scene-name">Inference and sampling</span></a></li>
+      <li><a class="scene-link" href="../index.html#context"><span class="scene-no">[09]</span><span class="scene-name">Context and memory</span></a></li>
+      <li><a class="scene-link" href="../index.html#using"><span class="scene-no">[10]</span><span class="scene-name">Using LLMs well</span></a></li>
+      <li><a class="scene-link" href="../index.html#limits"><span class="scene-no">[11]</span><span class="scene-name">Where they fail</span></a></li>
+      <li><a class="scene-link" href="../index.html#efficiency"><span class="scene-no">[12]</span><span class="scene-name">Speed and efficiency</span></a></li>
+      <li><a class="scene-link" href="../index.html#safety"><span class="scene-no">[13]</span><span class="scene-name">Safety and alignment</span></a></li>
+    </ol>
+  </nav>
 
-  <div class="rail-actions">
-    <button class="rail-btn" type="button" data-open-index>Index</button>
+  <div class="sidebar-foot">
+    <a class="quiet-link" href="../index.html">Current guide <span aria-hidden="true">&#8599;</span></a>
+    <button class="theme-btn" type="button" data-theme-toggle>Dark</button>
   </div>
+</aside>
 
-  <div class="rail-progress" aria-hidden="true"><span></span></div>
+<header class="mobile-bar">
+  <a class="logo" href="../index.html" aria-label="The LLM Field Guide, current guide">
+    <svg class="logo-mark" width="24" height="30" viewBox="0 0 24 30" fill="none" aria-hidden="true">
+      <rect x="1" y="1" width="22" height="28" stroke="currentColor" stroke-width="2"></rect>
+      <rect x="6" y="7" width="5" height="5" fill="currentColor"></rect>
+      <rect x="13" y="7" width="5" height="5" fill="currentColor"></rect>
+      <rect x="6" y="14" width="5" height="5" fill="currentColor"></rect>
+      <rect x="13" y="14" width="5" height="5" stroke="currentColor" stroke-width="1"></rect>
+      <path d="M6 22h12" stroke="currentColor" stroke-width="1"></path>
+    </svg>
+  </a>
+  <div class="mobile-actions">
+    <button class="theme-btn" type="button" data-theme-toggle>Dark</button>
+    <button class="menu-btn" type="button" data-open-index aria-label="Index: open scene list">Index</button>
+  </div>
 </header>
 
-<main class="scene" id="scene" tabindex="-1" data-scene>
-  <div class="watermark" aria-hidden="true">02</div>
+<main class="content" id="scene" tabindex="-1" data-scene>
+  <div class="content-inner">
+    <p class="announcement">
+      <span class="tag">Prototype</span>
+      <span class="announcement-long">Scene 02 is rebuilt. <a href="../index.html">The rest opens the current guide</a>.</span>
+      <span class="announcement-short">Scene 02 rebuilt. <a href="../index.html">Current guide</a>.</span>
+    </p>
 
-  <div class="scene-main">
-    <header class="intro">
-      <p class="kicker"><span class="kicker-tick" aria-hidden="true"></span> Chapter 02 / The anatomy</p>
-      <h1>Nothing here<br><span>is a word.</span></h1>
+    <header class="hero">
+      <h1>Nothing here is a word.</h1>
       <p class="lede">
         A model never reads your sentence. It reads pieces from a fixed vocabulary,
         each with an ID. Type, and watch the seams appear.
-      </p>
-      <p class="side-note">
-        <span class="side-note-mark" aria-hidden="true">&middot;</span>
-        The middle dot is a space. It sticks to the piece that follows it.
       </p>
     </header>
 
@@ -71,13 +109,13 @@
         spellcheck="false"
         autocapitalize="off"
         autocomplete="off"
-        aria-describedby="input-hint">The model learns patterns from text and predicts the next token.</textarea>
+        aria-describedby="input-hint">the model learns patterns from text and predicts the next token.</textarea>
       <p class="sr-only" id="input-hint">The middle dot in a piece means a space. Each piece shows its vocabulary ID below it.</p>
 
       <div class="readout" aria-hidden="true">
         <span>The model sees</span>
         <span class="readout-rule"></span>
-        <span class="readout-count" data-token-readout>17 pieces</span>
+        <span class="readout-count" data-token-readout>15 pieces</span>
       </div>
 
       <div class="tokens" data-tokens role="group" aria-label="Your text as tokens"></div>
@@ -85,6 +123,14 @@
       <div class="inspector" data-inspector aria-hidden="true">
         <span class="inspector-prompt">Hover or focus a piece to inspect its ID.</span>
       </div>
+
+      <p class="sr-only" data-status role="status" aria-live="polite"></p>
+    </section>
+
+    <div class="lab-meta">
+      <p class="caption">
+        The middle dot is a space. The number below each piece is its vocabulary ID.
+      </p>
 
       <dl class="stats">
         <div class="stat">
@@ -105,46 +151,45 @@
         </div>
       </dl>
 
-      <p class="sr-only" data-status role="status" aria-live="polite"></p>
-    </section>
-  </div>
+      <div class="lab-actions">
+        <div class="presets" role="group" aria-label="Example sentences">
+          <span class="presets-label">Try</span>
+          <button class="preset" type="button" data-example="strawberry">strawberry</button>
+          <button class="preset" type="button" data-example="unbelievable tokenization">unbelievable tokenization</button>
+          <button class="preset" type="button" data-example="日本語のテキスト" title="日本語のテキスト">Japanese</button>
+          <button class="preset" type="button" data-example="🤖🚀✨">emoji</button>
+          <button class="preset preset--muted" type="button" data-example="">clear</button>
+        </div>
 
-  <footer class="scene-foot">
-    <div class="foot-row">
-      <div class="presets" role="group" aria-label="Example sentences">
-        <span class="presets-label">Try</span>
-        <button class="preset" type="button" data-example="strawberry">strawberry</button>
-        <button class="preset" type="button" data-example="unbelievable tokenization">unbelievable tokenization</button>
-        <button class="preset" type="button" data-example="日本語のテキスト" title="日本語のテキスト">Japanese</button>
-        <button class="preset" type="button" data-example="🤖🚀✨">emoji</button>
-        <button class="preset preset--muted" type="button" data-example="">clear</button>
+        <button class="btn" type="button" data-open-deep>
+          The fine print
+          <span class="btn-mark" aria-hidden="true">+</span>
+        </button>
       </div>
-
-      <button class="deeper" type="button" data-open-deep>
-        The fine print
-        <span class="deeper-mark" aria-hidden="true">+</span>
-      </button>
     </div>
 
-    <nav class="scene-nav" aria-label="Scene navigation">
-      <a class="scene-nav-link" href="../index.html#big-picture">
-        <span class="scene-nav-arrow" aria-hidden="true">&larr;</span>
-        <span class="scene-nav-no">01</span>
-        <span class="scene-nav-title">The big picture</span>
-      </a>
-      <span class="scene-nav-current">02 / 13</span>
-      <a class="scene-nav-link scene-nav-link--next" href="../index.html#embeddings">
-        <span class="scene-nav-no">03</span>
-        <span class="scene-nav-title">Embeddings</span>
-        <span class="scene-nav-arrow" aria-hidden="true">&rarr;</span>
-      </a>
-    </nav>
-  </footer>
+    <footer class="page-foot">
+      <nav class="pager" aria-label="Scene navigation">
+        <a class="pager-link" href="../index.html#big-picture">
+          <span class="pager-dir" aria-hidden="true">&larr;</span>
+          <span class="pager-no">[01]</span>
+          <span class="pager-name">The big picture</span>
+        </a>
+        <span class="pager-current">02 / 13</span>
+        <a class="pager-link pager-link--next" href="../index.html#embeddings">
+          <span class="pager-no">[03]</span>
+          <span class="pager-name">Embeddings</span>
+          <span class="pager-dir" aria-hidden="true">&rarr;</span>
+        </a>
+      </nav>
+      <p class="foot-note">Static / offline / no dependencies</p>
+    </footer>
+  </div>
 </main>
 
 <dialog class="sheet sheet--deep" id="deep-dialog" aria-labelledby="deep-title">
   <div class="sheet-head">
-    <p class="sheet-kicker">Scene 02 / The fine print</p>
+    <p class="sheet-kicker">[02] Tokens / The fine print</p>
     <button class="sheet-close" type="button" data-close aria-label="Close the fine print">
       Close <span aria-hidden="true">&times;</span>
     </button>
@@ -157,7 +202,7 @@
     </p>
 
     <section class="deep-section">
-      <h3><span>01</span> Byte-pair encoding, briefly</h3>
+      <h3><span>[01]</span> Byte-pair encoding, briefly</h3>
       <p>
         Most modern models use <strong>byte-level BPE</strong>. Start with raw bytes.
         Count which adjacent pair appears most often across a training corpus, merge it
@@ -169,7 +214,7 @@
     </section>
 
     <section class="deep-section">
-      <h3><span>02</span> Why spelling is hard</h3>
+      <h3><span>[02]</span> Why spelling is hard</h3>
       <p>
         If &ldquo;strawberry&rdquo; arrives as a few chunks, the model never receives its
         individual letters. Counting the r&rsquo;s becomes a question about the contents
@@ -180,7 +225,7 @@
     </section>
 
     <section class="deep-section">
-      <h3><span>03</span> Not all text is equal</h3>
+      <h3><span>[03]</span> Not all text is equal</h3>
       <p>
         English prose, source code and non-Latin scripts can need very different token
         counts for the same meaning. That changes price, speed, and how much fits in
@@ -190,18 +235,15 @@
     </section>
 
     <section class="deep-section">
-      <h3><span>04</span> What this page simplifies</h3>
+      <h3><span>[04]</span> What this page simplifies</h3>
       <p>
-        The vocabulary here is a hand-built toy of <span data-vocab-count>104</span> pieces.
+        The vocabulary here is a hand-built toy of <span data-vocab-count>154</span> pieces.
         It matches the longest piece first; it does not learn BPE merges. Anything
         outside the list falls back to a single character with an ID of 1000 plus its
         code point. So the seams look plausible, but a real model will split the same
         text differently &mdash; and real tokenizers often split an emoji into more than
-        one token. Capitalisation matters too: in this toy, &ldquo;The&rdquo; and
-        &ldquo; the&rdquo; are different pieces. One quirk: the toy only stores common
-        words in their space-prefixed form, so the first word of a sentence shatters
-        more than it would in a real tokenizer. That is a property of the toy, not of
-        tokenization in general.
+        one token. This toy has no capitalised variants, so &ldquo;The&rdquo; and
+        &ldquo; the&rdquo; still split differently.
       </p>
     </section>
 
@@ -221,7 +263,7 @@
 <dialog class="sheet sheet--index" id="index-dialog" aria-labelledby="index-title">
   <div class="index-inner">
     <div class="index-head">
-      <p class="sheet-kicker">The LLM Field Guide / Prototype</p>
+      <p class="sheet-kicker">The LLM Field Guide</p>
       <button class="sheet-close" type="button" data-close aria-label="Close the index">
         Close <span aria-hidden="true">&times;</span>
       </button>
@@ -232,25 +274,11 @@
       Scene 02 is the rebuilt prototype. The other scenes still open in the current guide.
     </p>
 
-    <ol class="index-list">
-      <li><a href="../index.html#big-picture"><span class="index-no">01</span><span class="index-name">The big picture</span></a></li>
-      <li class="is-current" aria-current="page"><span class="index-no">02</span><span class="index-name">Tokens</span><span class="index-here">You are here</span></li>
-      <li><a href="../index.html#embeddings"><span class="index-no">03</span><span class="index-name">Embeddings</span></a></li>
-      <li><a href="../index.html#attention"><span class="index-no">04</span><span class="index-name">Attention</span></a></li>
-      <li><a href="../index.html#transformer"><span class="index-no">05</span><span class="index-name">The transformer block</span></a></li>
-      <li><a href="../index.html#training"><span class="index-no">06</span><span class="index-name">How models learn</span></a></li>
-      <li><a href="../index.html#posttraining"><span class="index-no">07</span><span class="index-name">From base model to assistant</span></a></li>
-      <li><a href="../index.html#inference"><span class="index-no">08</span><span class="index-name">Inference and sampling</span></a></li>
-      <li><a href="../index.html#context"><span class="index-no">09</span><span class="index-name">Context and memory</span></a></li>
-      <li><a href="../index.html#using"><span class="index-no">10</span><span class="index-name">Using LLMs well</span></a></li>
-      <li><a href="../index.html#limits"><span class="index-no">11</span><span class="index-name">Where they fail</span></a></li>
-      <li><a href="../index.html#efficiency"><span class="index-no">12</span><span class="index-name">Speed and efficiency</span></a></li>
-      <li><a href="../index.html#safety"><span class="index-no">13</span><span class="index-name">Safety and alignment</span></a></li>
-    </ol>
+    <ol class="index-list" data-index-list></ol>
 
     <div class="index-foot">
       <a href="../index.html">Open the current field guide <span aria-hidden="true">&rarr;</span></a>
-      <span>Static / offline / no dependencies</span>
+      <button class="theme-btn" type="button" data-theme-toggle>Dark</button>
     </div>
   </div>
 </dialog>
