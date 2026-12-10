@@ -70,7 +70,8 @@
     "embeddings",
     "attention",
     "inference",
-    "context"
+    "context",
+    "safety"
   ];
   var availableScenes = {};
   AVAILABLE_SCENES.forEach(function (id) { availableScenes[id] = true; });
