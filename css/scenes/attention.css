@@ -24,6 +24,33 @@
   outline-offset: 2px;
 }
 
+/* Scene hero: the shell renders no page heading, so the scene owns
+   exactly one <h1> plus a one-sentence lede (night-lab language). */
+
+[data-scene="attention"] .att-hero {
+  margin-bottom: 32px;
+}
+
+[data-scene="attention"] .att-hero-title {
+  max-width: 100%;
+  margin: 0 0 18px;
+  color: var(--ink, #161616);
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: clamp(2.45rem, 4.02vw, 3.62rem);
+  font-weight: 400;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+
+[data-scene="attention"] .att-lede {
+  max-width: 780px;
+  margin: 0;
+  color: var(--muted, #6b6b6b);
+  font-size: 18px;
+  line-height: 1.4;
+}
+
 /* ------------------------------------------------------------------ *
  * The black instrument panel
  * ------------------------------------------------------------------ */
@@ -785,6 +812,15 @@
 }
 
 @media (max-width: 560px) {
+  [data-scene="attention"] .att-hero { margin-bottom: 24px; }
+
+  [data-scene="attention"] .att-hero-title {
+    margin-bottom: 14px;
+    font-size: clamp(2.3rem, 10vw, 3rem);
+  }
+
+  [data-scene="attention"] .att-lede { font-size: 16px; }
+
   [data-scene="attention"] .att-lab { padding: 16px; }
 
   [data-scene="attention"] .att-seg {

@@ -148,6 +148,10 @@
     };
 
     root.innerHTML =
+      '<header class="att-hero">' +
+        '<h1 class="att-hero-title">Every word looks somewhere.</h1>' +
+        '<p class="att-lede">Attention lets every token gather information from the tokens around it — pick a word and see where it looks.</p>' +
+      "</header>" +
       '<div class="att-lab">' +
         '<div class="att-lab-bar">' +
           '<span>Where each word looks</span>' +
