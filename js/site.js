@@ -71,9 +71,10 @@
     "attention",
     "transformer",
     "training",
+    "posttraining",
     "inference",
     "context",
-    "posttraining"
+    "using"
   ];
   var availableScenes = {};
   AVAILABLE_SCENES.forEach(function (id) { availableScenes[id] = true; });
