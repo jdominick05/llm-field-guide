@@ -263,10 +263,10 @@ test("prepareQuizAttempt keeps no answer position above 40% (14 questions)", () 
   assert.deepEqual(lib.prepareQuizAttempt([], lib.mulberry32(1)), []);
 });
 
-test("the question bank in index.html prepares to a balanced attempt", () => {
+test("the question bank in guide.html prepares to a balanced attempt", () => {
   const fs = require("node:fs");
   const path = require("node:path");
-  const html = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
+  const html = fs.readFileSync(path.join(__dirname, "..", "guide.html"), "utf8");
   const match = html.match(/<script type="application\/json" class="quiz-data">([\s\S]*?)<\/script>/);
   assert.ok(match, "quiz-data block found");
   const bank = lib.normalizeQuestions(JSON.parse(match[1]));
