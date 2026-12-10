@@ -188,6 +188,23 @@
     true
   );
 
+  /* Scenes may call dialog.showModal() directly, bypassing
+     ui.openDialog, so the scroll lock cannot rely on the helpers
+     alone: keep body.is-locked in sync with ANY dialog's open
+     attribute (including dialogs added to the DOM later). */
+  ui.syncLock = syncLock;
+  if (window.MutationObserver) {
+    var dialogObserver = new window.MutationObserver(function () {
+      syncLock();
+    });
+    dialogObserver.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["open"],
+      childList: true,
+      subtree: true
+    });
+  }
+
   /* ------------------------------------------------------------------ *
    * Nav rendering (sidebar + index dialog from the one ROUTES array)
    * ------------------------------------------------------------------ */
@@ -480,9 +497,21 @@
     currentRoute = route;
     var index = ROUTES.indexOf(route);
 
-    if (indexDialog && indexDialog.open) {
-      ui.closeDialog(indexDialog, false);
-    }
+    /* Close every open dialog (the index and any scene-owned
+       fine-print drawer) BEFORE hiding sections: a modal left open
+       would sit in the top layer over the new scene and leave the
+       document inert with focus trapped. Focus return is suppressed
+       so focus cannot land on a trigger inside the section about to
+       be hidden (a scene's own close listener focusing its hidden
+       opener is likewise a no-op); the router moves focus to the new
+       scene's heading below. */
+    Array.prototype.forEach.call(
+      document.querySelectorAll("dialog[open]"),
+      function (dialog) {
+        ui.closeDialog(dialog, false);
+      }
+    );
+    syncLock();
 
     /* The shell owns the document title only; the visible <h1> belongs
        to the scene (or to the fallback card when there is no scene). */
