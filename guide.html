@@ -1,0 +1,1273 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>The LLM Field Guide - how modern language models work</title>
+  <meta name="description" content="An interactive, plain-language guide to how large language models work: tokens, embeddings, attention, training, sampling, context, agents and limits.">
+  <link rel="canonical" href="https://ignitionlabs.duckdns.org/guide.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="The LLM Field Guide">
+  <meta property="og:title" content="The LLM Field Guide - how modern language models work">
+  <meta property="og:description" content="An interactive, plain-language guide to how large language models work: tokens, embeddings, attention, training, sampling, context, agents and limits.">
+  <meta property="og:url" content="https://ignitionlabs.duckdns.org/guide.html">
+  <meta property="og:image" content="https://ignitionlabs.duckdns.org/assets/social-card.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1440">
+  <meta property="og:image:height" content="1100">
+  <meta property="og:image:alt" content="The LLM Field Guide hero: How modern LLMs actually work without the PhD">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="The LLM Field Guide - how modern language models work">
+  <meta name="twitter:description" content="An interactive, plain-language guide to how large language models work: tokens, embeddings, attention, training, sampling, context, agents and limits.">
+  <meta name="twitter:image" content="https://ignitionlabs.duckdns.org/assets/social-card.png">
+  <meta name="twitter:image:alt" content="The LLM Field Guide hero: How modern LLMs actually work without the PhD">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%238fd6b4'/%3E%3Cstop offset='1' stop-color='%238fb8f0'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='14' fill='url(%23g)'/%3E%3Ctext x='32' y='42' font-family='monospace' font-size='21' font-weight='700' text-anchor='middle' fill='%230e1210'%3ELLM%3C/text%3E%3C/svg%3E">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "LearningResource",
+    "name": "The LLM Field Guide - how modern language models work",
+    "headline": "The LLM Field Guide - how modern language models work",
+    "description": "An interactive, plain-language guide to how large language models work: tokens, embeddings, attention, training, sampling, context, agents and limits.",
+    "url": "https://ignitionlabs.duckdns.org/guide.html",
+    "inLanguage": "en",
+    "license": "https://opensource.org/licenses/MIT",
+    "isAccessibleForFree": true
+  }
+  </script>
+  <meta name="color-scheme" content="dark">
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/demos/tokenizer.css">
+  <link rel="stylesheet" href="css/demos/embeddings.css">
+  <link rel="stylesheet" href="css/demos/attention.css">
+  <link rel="stylesheet" href="css/demos/training.css">
+  <link rel="stylesheet" href="css/demos/sampling.css">
+  <link rel="stylesheet" href="css/demos/context.css">
+  <link rel="stylesheet" href="css/demos/quiz.css">
+</head>
+<body>
+
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="topbar">
+  <a class="brand" href="#top">
+    <span class="brand-mark" aria-hidden="true">LLM</span>
+    <span>The LLM Field Guide</span>
+  </a>
+  <span class="topbar-spacer"></span>
+  <span class="topbar-count">13 chapters &middot; 7 demos</span>
+  <div class="progress-track" aria-hidden="true"><div class="progress-fill" id="progress-fill"></div></div>
+</header>
+
+<div class="shell">
+
+  <aside class="toc" aria-label="Table of contents">
+    <p class="toc-title">Contents</p>
+    <ol>
+      <li><a href="#big-picture">The big picture</a></li>
+      <li><a href="#tokens">Tokens</a></li>
+      <li><a href="#embeddings">Embeddings</a></li>
+      <li><a href="#attention">Attention</a></li>
+      <li><a href="#transformer">The transformer block</a></li>
+      <li><a href="#training">How models learn</a></li>
+      <li><a href="#posttraining">From base model to assistant</a></li>
+      <li><a href="#inference">Inference and sampling</a></li>
+      <li><a href="#context">Context and memory</a></li>
+      <li><a href="#using">Using LLMs well</a></li>
+      <li><a href="#limits">Where they fail</a></li>
+      <li><a href="#efficiency">Speed and efficiency</a></li>
+      <li><a href="#safety">Safety and alignment</a></li>
+    </ol>
+    <div class="toc-extra">
+      <a href="index.html#big-picture">Visual guide (scenes)</a>
+      <a href="#glossary">Glossary</a>
+      <a href="#quiz">Check yourself</a>
+      <a href="#cheatsheet">One-page summary</a>
+    </div>
+  </aside>
+
+  <main class="content" id="main" tabindex="-1">
+
+    <header class="hero" id="top">
+      <p class="eyebrow">An interactive field guide</p>
+      <h1>How modern LLMs actually work <span class="thin">without the PhD.</span></h1>
+      <p class="hero-lede">
+        A language model is not magic and it is not a database. It is a very large
+        pattern machine that plays one game extremely well: guess what comes next.
+        This guide unpacks that sentence into tokens, vectors, attention, training,
+        sampling and everything in between - with demos you can poke at along the way.
+      </p>
+      <div class="hero-actions">
+        <a class="btn btn--primary hero-cta" href="#big-picture">Start with chapter 1 <span aria-hidden="true">&darr;</span></a>
+        <a class="btn btn--ghost hero-cta" href="#demo-tokenizer">Try the tokenizer</a>
+      </div>
+      <div class="hero-meta">
+        <span class="pill"><strong>~60 min</strong> cover to cover</span>
+        <span class="pill">No math degree required</span>
+        <span class="pill">Works offline</span>
+      </div>
+    </header>
+
+    <!-- ============================================================ -->
+    <section class="chapter" id="big-picture" aria-labelledby="big-picture-title">
+      <p class="part-label">Part I &middot; The anatomy</p>
+      <div class="chapter-head">
+        <p class="chapter-eyebrow">Chapter 01 &middot; The anatomy</p>
+        <h2 id="big-picture-title">The big picture</h2>
+      </div>
+      <p class="lede">
+        Strip away the chat bubble and an LLM is a machine that assigns
+        probabilities to what might come next in a piece of text.
+      </p>
+
+      <p>
+        A <strong>large language model</strong> (LLM) is a mathematical function with
+        a huge number of tunable knobs, called <em>parameters</em>. You give it a
+        sequence of text, and it gives you back a list of scores: one for every
+        possible next chunk of text, saying how likely each one is. Pick one chunk,
+        glue it on the end, feed the whole thing back in, and you get the chunk after
+        that. Repeat, and you have a chatbot, a code assistant, a translator or a
+        summarizer - all from the same loop.
+      </p>
+
+      <div class="flow" aria-label="The generation loop">
+        <span class="flow-node">Your text</span><span class="flow-arrow">&rarr;</span>
+        <span class="flow-node">tokens</span><span class="flow-arrow">&rarr;</span>
+        <span class="flow-node">vectors</span><span class="flow-arrow">&rarr;</span>
+        <span class="flow-node flow-node--accent">transformer layers</span><span class="flow-arrow">&rarr;</span>
+        <span class="flow-node">next-token scores</span><span class="flow-arrow">&rarr;</span>
+        <span class="flow-node">pick one</span><span class="flow-arrow">&rarr;</span>
+        <span class="flow-node">append &amp; repeat</span>
+      </div>
+
+      <p>
+        That single objective - <strong>predict the next token</strong> - sounds too
+        simple to produce something that can write a poem, debug a program or explain
+        a tax form. It is the whole trick. To get very good at predicting the next
+        token across the entire written internet, a model is forced to internalize
+        grammar, facts, styles of reasoning, formats, idioms and something that
+        behaves a lot like common sense. The task is simple; the skill required to do
+        it well is not.
+      </p>
+
+      <div class="callout callout--analogy">
+        <span class="callout-label">Analogy</span>
+        Think of the world's most over-trained autocomplete. Your phone suggests the
+        next word from a few words of context. An LLM suggests the next token from a
+        context that can be hundreds of thousands of tokens long - and it has read
+        enough text that its suggestions are often genuinely useful.
+      </div>
+
+      <div class="callout callout--myth">
+        <span class="callout-label">Myth check</span>
+        An LLM is <em>not</em> a database that looks up stored sentences, and it is
+        not a search engine in disguise. It stores statistical patterns in
+        billions of numbers, and it computes an answer token by token. That is also
+        why it can produce a confident sentence that happens to be false - a
+        topic we return to in <a href="#limits">chapter 11</a>.
+      </div>
+
+      <p>
+        <strong>Why "large"?</strong> Two sizes matter. The <em>number of
+        parameters</em> (how much the model can remember and compute with) and the
+        <em>amount of data</em> it was trained on (how much of the world it has
+        seen). Modern models range from a few billion parameters that run on a
+        laptop to trillions of parameters spread across data centers. The ideas in
+        this guide are the same at every scale; mostly the budget changes.
+      </p>
+
+      <h3>How to read this guide</h3>
+      <p>
+        Each chapter builds on the one before it, but you can jump around. The
+        interactive demos are where the ideas stop being abstract - if you only
+        read, you will get the shape; if you play, you will get the mechanism.
+        Chapters 2-5 are the anatomy of a model, 6-9 are how it is made and run,
+        and 10-13 are about using it, trusting it, affording it and keeping it
+        safe. The <a href="#glossary">glossary</a> and
+        <a href="#cheatsheet">one-page summary</a> are there when you want the
+        compressed version.
+      </p>
+    </section>
+
+    <!-- ============================================================ -->
+    <section class="chapter" id="tokens" aria-labelledby="tokens-title">
+      <div class="chapter-head">
+        <p class="chapter-eyebrow">Chapter 02 &middot; The anatomy</p>
+        <h2 id="tokens-title">Tokens: the atoms of text</h2>
+      </div>
+      <p class="lede">
+        Models do not read letters and they do not read words. They read tokens -
+        chunks of text somewhere between the two.
+      </p>
+
+      <p>
+        Before a model sees anything, a <strong>tokenizer</strong> chops your text
+        into pieces from a fixed vocabulary. A common word like <em>the</em> might be
+        one token; a rarer word like <em>tokenization</em> might split into
+        <em>token</em> + <em>ization</em>; an emoji or a rare character might fall
+        back to raw bytes. Each token maps to an integer ID, and the model only ever
+        sees those IDs.
+      </p>
+
+      <p>
+        Most modern models use <strong>byte-level BPE</strong> (Byte Pair Encoding).
+        The recipe: start with individual bytes, count which adjacent pair appears
+        most often across a training corpus, merge that pair into a new symbol, and
+        repeat tens of thousands of times. Frequent sequences collapse into single
+        tokens; anything rare stays split into smaller pieces. The vocabulary is
+        usually somewhere between 32k and 200k tokens.
+      </p>
+
+      <p>
+        This sounds like a boring preprocessing detail. It is not:
+      </p>
+      <ul>
+        <li><strong>Cost and context are counted in tokens.</strong> Every model's
+          context window and every API bill is denominated in them, not in words.</li>
+        <li><strong>Spelling is awkward.</strong> If <em>strawberry</em> arrives as
+          <em>straw</em> + <em>berry</em>, the model never receives the individual
+          letters, which is why "how many r's" questions are famously unreliable.</li>
+        <li><strong>Not all text tokenizes equally.</strong> English prose, source
+          code and non-Latin scripts can need very different numbers of tokens for
+          the same meaning - which changes price, speed and how much fits in
+          context.</li>
+      </ul>
+
+      <p>
+        Token IDs themselves are arbitrary - token 464 might be <em>the</em> and
+        token 465 might be <em>banana</em>. The meaningful structure is added in the
+        next chapter, when each ID becomes a vector. There are also
+        <strong>special tokens</strong> that mark structure rather than text:
+        beginning/end of sequence, or role markers like "user" and "assistant".
+      </p>
+
+      <div class="demo" data-demo="tokenizer" id="demo-tokenizer"></div>
+
+      <div class="callout callout--key">
+        <span class="callout-label">Key idea</span>
+        A model's entire universe is its vocabulary of tokens. "Understanding
+        text" means "being very good at modelling sequences of these IDs."
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <section class="chapter" id="embeddings" aria-labelledby="embeddings-title">
+      <div class="chapter-head">
+        <p class="chapter-eyebrow">Chapter 03 &middot; The anatomy</p>
+        <h2 id="embeddings-title">Embeddings: meaning as coordinates</h2>
+      </div>
+      <p class="lede">
+        Token IDs are arbitrary labels. Embeddings turn them into points in a
+        high-dimensional space where distance starts to mean something.
+      </p>
+
+      <p>
+        Inside the model, each token ID is used to look up a row in a big table
+        called the <strong>embedding matrix</strong>: one vector of several thousand
+        numbers per token. These vectors are not hand-written. They are learned
+        during training, and the pressure that shapes them is always the same:
+        tokens that are useful in similar contexts get pushed to similar vectors,
+        because that helps the model predict well.
+      </p>
+
+      <p>
+        Once meaning is geometry, you can do arithmetic with it. The similarity of
+        two vectors is usually measured with <strong>cosine similarity</strong> - the
+        cosine of the angle between them, which ignores magnitude and ranges from
+        -1 (opposite) through 0 (unrelated) to 1 (same direction). A classic
+        illustration: the vector for <em>queen</em> lands near
+        <em>king</em> - <em>man</em> + <em>woman</em>. That is not because the model
+        "knows" what royalty is; it is because those relationships show up
+        consistently in text and get encoded consistently in the space.
+      </p>
+
+      <div class="callout callout--analogy">
+        <span class="callout-label">Analogy</span>
+        A map of a city: nearby places are similar in some sense (same
+        neighborhood), and directions between points carry meaning (north = up,
+        downtown = east). An embedding space is a map with thousands of axes
+        instead of two, and the "directions" encode things like tense, gender,
+        topic or sentiment.
+      </div>
+
+      <p>
+        One more piece is needed before attention: <strong>position</strong>.
+        Attention, as we will see, treats its input as a bag of tokens with no
+        inherent order. So the model adds positional information to the embeddings
+        - either learned position vectors or, in most modern models, rotary
+        embeddings (<strong>RoPE</strong>) that rotate each vector by an amount that
+        depends on its position. Otherwise "the dog bit the man" and "the man bit
+        the dog" would be indistinguishable.
+      </p>
+
+      <div class="demo" data-demo="embeddings" id="demo-embeddings"></div>
+
+      <div class="callout callout--key">
+        <span class="callout-label">Key idea</span>
+        An embedding is a learned fingerprint of how a token is used. Similar
+        usage, similar direction. The dimensions have no names - only the geometry
+        matters.
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <section class="chapter" id="attention" aria-labelledby="attention-title">
+      <div class="chapter-head">
+        <p class="chapter-eyebrow">Chapter 04 &middot; The anatomy</p>
+        <h2 id="attention-title">Attention: how tokens talk to each other</h2>
+      </div>
+      <p class="lede">
+        Attention is the mechanism that lets every token look at the other tokens
+        and decide which ones matter for it, right now, in this sentence.
+      </p>
+
+      <p>
+        Consider the word <em>bank</em>. In "I sat by the river bank" it means
+        something different from "I deposited money at the bank". A token's
+        embedding is a fixed starting point; its meaning in context has to be
+        assembled from its neighbours. Attention is how that assembly happens, and
+        it is the heart of the transformer.
+      </p>
+
+      <h3>The library-search analogy</h3>
+      <p>
+        Each token produces three vectors, using three learned projection
+        matrices:
+      </p>
+      <ul>
+        <li><strong>Query (Q)</strong> - what this token is looking for. The search
+          phrase.</li>
+        <li><strong>Key (K)</strong> - what this token offers. The label on the
+          book's spine.</li>
+        <li><strong>Value (V)</strong> - the actual content this token will hand
+          over if it is chosen. The book itself.</li>
+      </ul>
+      <p>
+        You compare your query with every key (a dot product - large when the two
+        vectors point the same way), scale the results so they behave, and run them
+        through a softmax so they become weights that sum to one. Then you take a
+        weighted average of all the values. In one line:
+        <code>softmax(QK<sup>T</sup>/&radic;d<sub>k</sub>)&middot;V</code>.
+        That is the entire operation. Everything else is bookkeeping.
+      </p>
+
+      <div class="callout callout--analogy">
+        <span class="callout-label">Analogy</span>
+        You walk into a library asking "something about the Roman empire"
+        (your query). Every book has a title (key). You rank titles by how well
+        they match your question, then read a blend of the books, weighted by
+        how relevant each one seemed (values). You do not read one book; you read
+        a mixture. Attention is that mixture, done for every token at once.
+      </div>
+
+      <h3>Three details that matter</h3>
+      <p>
+        <strong>Causal masking.</strong> A model trained to predict the next token
+        must not peek at tokens that come later. Before the softmax, scores for
+        future positions are set to minus infinity, so their weight becomes zero.
+        The result is the triangular attention pattern you can see in the demo
+        below: each token attends only to itself and its past.
+      </p>
+      <p>
+        <strong>Multiple heads.</strong> One attention pattern is not enough.
+        Transformers run many <em>heads</em> in parallel, each with its own Q/K/V
+        projections and its own small dimension. One head might track the previous
+        token, another might link pronouns to nouns, another might group words by
+        topic. Their outputs are concatenated and mixed by a final projection.
+      </p>
+      <p>
+        <strong>Quadratic cost.</strong> Every token compares itself with every
+        other token, so doubling the context roughly quadruples the attention work.
+        This is why long context is expensive, and why researchers are so fond of
+        sparse and sliding-window attention variants.
+      </p>
+
+      <div class="demo" data-demo="attention" id="demo-attention"></div>
+
+      <div class="callout callout--key">
+        <span class="callout-label">Key idea</span>
+        Attention is a learned, content-based weighted average: each token asks a
+        question, matches it against every past token's label, and pulls in a mix
+        of their contents. It is the only place in a transformer where information
+        moves <em>between</em> tokens.
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <section class="chapter" id="transformer" aria-labelledby="transformer-title">
+      <div class="chapter-head">
+        <p class="chapter-eyebrow">Chapter 05 &middot; The anatomy</p>
+        <h2 id="transformer-title">The transformer block</h2>
+      </div>
+      <p class="lede">
+        Stack attention, a small neural network, and a few stabilizing tricks -
+        repeat dozens of times - and you have the architecture behind essentially
+        every modern LLM.
+      </p>
+
+      <p>
+        A transformer is a repeated <strong>block</strong>. Each block has two
+        sublayers: a <strong>multi-head attention</strong> layer, which mixes
+        information between tokens, and a <strong>feed-forward network</strong> (MLP),
+        which processes each token independently. Both are wrapped in residual
+        connections and normalization. The same block is stacked 30, 60, 120 or
+        more times, and the depth is where hierarchical abstraction comes from.
+      </p>
+
+      <div class="flow" aria-label="One transformer block">
+        <span class="flow-node">x</span><span class="flow-arrow">&rarr;</span>
+        <span class="flow-node">norm</span><span class="flow-arrow">&rarr;</span>
+        <span class="flow-node flow-node--accent">attention</span><span class="flow-arrow">&rarr;</span>
+        <span class="flow-node">+ x</span><span class="flow-arrow">&rarr;</span>
+        <span class="flow-node">norm</span><span class="flow-arrow">&rarr;</span>
+        <span class="flow-node flow-node--accent">MLP</span><span class="flow-arrow">&rarr;</span>
+        <span class="flow-node">+ x</span><span class="flow-arrow">&rarr;</span>
+        <span class="flow-node">next block</span>
+      </div>
+
+      <h3>The residual stream: the model's shared scratchpad</h3>
+      <p>
+        The single most useful mental model of a transformer is the
+        <strong>residual stream</strong>. Picture one vector per token flowing
+        through the whole network. Every sublayer <em>reads</em> from the stream,
+        computes something, and <em>writes</em> its result back by addition
+        (<code>x = x + f(x)</code>). Nothing is ever overwritten; information
+        accumulates. Attention writes in information gathered from other tokens;
+        the MLP writes in per-token transformations.
+      </p>
+      <p>
+        This is why interpretability researchers can talk about "reading" a
+        concept from the stream at layer 20: the model's computation is a series
+        of incremental edits to a shared workspace.
+      </p>
+
+      <h3>The MLP: where the model thinks alone</h3>
+      <p>
+        The feed-forward network is typically two linear layers with a nonlinearity
+        between them, expanding the dimension by a factor of about 4 and then
+        projecting back. Unlike attention, it never looks across tokens - it
+        transforms each position separately. A common (still debated) picture is
+        that MLP layers act like key-value memories storing facts and features,
+        while attention moves those features between positions. Both are needed:
+        attention routes, the MLP transforms.
+      </p>
+
+      <details>
+        <summary>What is a parameter, really?</summary>
+        <p>
+          A parameter is a single number the model learns. Weights are matrices of
+          them; a bias is a vector of them. In a transformer layer, attention holds
+          roughly four <code>d&times;d</code> projection matrices (Q, K, V, output)
+          and the MLP holds two larger ones (about <code>d&times;4d</code> and
+          <code>4d&times;d</code>). Add them across dozens of layers, add the
+          embedding and output tables, and you get billions of numbers - all
+          adjusted by training, none written by hand.
+        </p>
+      </details>
+
+      <details>
+        <summary>Why normalization and residuals?</summary>
+        <p>
+          Deep networks are hard to train: signals can explode or vanish as they
+          pass through many layers. Normalization (LayerNorm or RMSNorm) keeps the
+          scale of each token's vector stable, and residual connections give
+          gradients a direct path back to earlier layers. Together they are the
+          difference between a model that trains and one that does not. Modern
+          architectures pre-normalize (norm before each sublayer), which is
+          simpler and more stable.
+        </p>
+      </details>
+
+      <div class="callout callout--key">
+        <span class="callout-label">Key idea</span>
+        Attention mixes <em>across</em> tokens; the MLP transforms <em>within</em>
+        each token; the residual stream carries everything between them. Depth
+        builds abstraction on top of that loop.
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <section class="chapter" id="training" aria-labelledby="training-title">
+      <p class="part-label">Part II &middot; Making and running</p>
+      <div class="chapter-head">
+        <p class="chapter-eyebrow">Chapter 06 &middot; Making &amp; running</p>
+        <h2 id="training-title">How models learn</h2>
+      </div>
+      <p class="lede">
+        Nobody writes the knowledge into an LLM. It is squeezed out of data by
+        repeatedly guessing, measuring the error, and nudging billions of numbers
+        in the direction that reduces it.
+      </p>
+
+      <p>
+        Pretraining uses a shockingly simple objective. Take a chunk of text,
+        hide the next token, ask the model to predict it, and compare its
+        probability distribution with the truth. The comparison is a
+        <strong>loss</strong> - cross-entropy, which is low when the model put high
+        probability on the actual next token and high when it was confident and
+        wrong. Then compute the gradient of that loss with respect to every
+        parameter, and take a small step downhill (<strong>gradient descent</strong>).
+        Do that on trillions of tokens and the model gets very good at the game.
+      </p>
+
+      <div class="callout callout--analogy">
+        <span class="callout-label">Analogy</span>
+        You are lost in fog on a mountainside and want the valley. You cannot see
+        far, but you can feel the slope under your feet, so you take a step
+        downhill, feel again, step again. The gradient is the slope; the
+        <em>learning rate</em> is how big your steps are. Too big and you bounce
+        across the valley; too small and you die of old age on the way down.
+      </div>
+
+      <h3>The training loop, concretely</h3>
+      <ol>
+        <li>Take a batch of text sequences from the dataset.</li>
+        <li>Run the model forward, producing next-token probabilities at every position.</li>
+        <li>Compute the average cross-entropy loss against the actual next tokens.</li>
+        <li>Backpropagate: compute the gradient for every parameter.</li>
+        <li>Update the parameters with an optimizer (usually AdamW) and adjust the learning rate on a schedule.</li>
+        <li>Repeat - hundreds of thousands of times, across many GPUs.</li>
+      </ol>
+
+      <p>
+        Two failure modes shape everything: <strong>overfitting</strong> (memorizing
+        the training data instead of learning patterns that generalize) and
+        <strong>data quality</strong> (deduplicated, filtered, diverse text is worth
+        more than raw volume). Held-out validation data is how you tell the
+        difference.
+      </p>
+
+      <h3>Scaling laws</h3>
+      <p>
+        Loss falls predictably as you increase parameters, data and compute -
+        roughly as a power law. That predictability is why labs spend fortunes: a
+        small run forecasts a bigger one. The Chinchilla result famously showed
+        that many early models were under-trained for their size, and that for a
+        fixed compute budget you should scale data and parameters together. Modern
+        models are trained on many trillions of tokens, far past the original
+        "compute-optimal" point, because inference cost rewards a smaller model
+        that has read more.
+      </p>
+
+      <div class="demo" data-demo="training" id="demo-training"></div>
+
+      <div class="callout callout--key">
+        <span class="callout-label">Key idea</span>
+        Pretraining is self-supervised: the text is both the question and the
+        answer. All the model needs is a lot of text and a lot of compute, and the
+        next-token objective does the rest.
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <section class="chapter" id="posttraining" aria-labelledby="posttraining-title">
+      <div class="chapter-head">
+        <p class="chapter-eyebrow">Chapter 07 &middot; Making &amp; running</p>
+        <h2 id="posttraining-title">From base model to assistant</h2>
+      </div>
+      <p class="lede">
+        A freshly pretrained model is a brilliant, feral autocomplete. Turning it
+        into something that answers questions, follows instructions and refuses
+        the bad ones is a second, smaller training phase.
+      </p>
+
+      <p>
+        After pretraining you have a <strong>base model</strong>: give it "The
+        capital of France is" and it continues "Paris". Give it a question and it
+        might continue with more questions, because that is also a plausible
+        pattern on the internet. Post-training shapes its behaviour into the
+        assistant you actually talk to.
+      </p>
+
+      <h3>1. Supervised fine-tuning (SFT)</h3>
+      <p>
+        Collect demonstrations of the behaviour you want - instruction, then a
+        good answer - and keep training on them. The objective is still next-token
+        prediction, but the data is now a curated dialogue rather than the whole
+        web. This teaches format and task-following: how to answer, how to use
+        tools, when to stop.
+      </p>
+
+      <h3>2. Preference learning</h3>
+      <p>
+        Human judgement is easier to give than to demonstrate. Show labelers two
+        responses to the same prompt, ask which is better, and train on the
+        comparison. <strong>RLHF</strong> (reinforcement learning from human
+        feedback) fits a reward model to those preferences and optimizes the
+        policy against it, with a leash keeping it close to the SFT model.
+        <strong>DPO</strong> (direct preference optimization) skips the separate
+        reward model and optimizes the policy directly on preference pairs. Both
+        push the model toward answers people prefer: clearer, safer, more helpful.
+      </p>
+
+      <h3>3. Reasoning and verification</h3>
+      <p>
+        Many modern models get a third phase: reinforcement learning on tasks with
+        checkable answers - math with a verifiable final value, code that passes
+        tests, logic puzzles. The model is rewarded for solutions that check out,
+        which encourages it to write intermediate steps, try alternatives and
+        verify its own work. This is <strong>RL with verifiable rewards</strong>
+        (RLVR), and it is why "reasoning models" can spend many tokens thinking
+        before answering. At test time you can also spend more compute - sampling
+        several attempts and picking the best - which is sometimes called
+        <em>test-time compute scaling</em>.
+      </p>
+
+      <p>
+        There is also <strong>distillation</strong>: training a smaller model on a
+        larger model's outputs (or its probability distributions), so the student
+        absorbs some of the teacher's skill at a fraction of the size.
+      </p>
+
+      <div class="callout callout--myth">
+        <span class="callout-label">Myth check</span>
+        Post-training does not usually teach the model new facts about the world.
+        It mostly teaches <em>behaviour</em>: format, tone, refusal, tool use and
+        reasoning habits. Most raw capability comes from pretraining, and most
+        personality comes from this second phase.
+      </div>
+
+      <div class="callout callout--key">
+        <span class="callout-label">Key idea</span>
+        Pretraining teaches the model what text looks like. Post-training teaches
+        it what an assistant looks like.
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <section class="chapter" id="inference" aria-labelledby="inference-title">
+      <div class="chapter-head">
+        <p class="chapter-eyebrow">Chapter 08 &middot; Making &amp; running</p>
+        <h2 id="inference-title">Inference and sampling</h2>
+      </div>
+      <p class="lede">
+        At the end of the network is a score for every token in the vocabulary.
+        Turning those scores into one chosen token is a small piece of math with
+        an outsized effect on how the model feels.
+      </p>
+
+      <p>
+        The final layer projects the last token's vector onto the vocabulary,
+        producing <strong>logits</strong> - one raw score per token, maybe 100k
+        numbers. Softmax turns them into a probability distribution. Then you pick.
+        How you pick is the difference between a model that always says the safest
+        thing and one that surprises you:
+      </p>
+      <ul>
+        <li><strong>Greedy</strong> - always take the highest-probability token.
+          Deterministic, often repetitive, the default for extraction tasks.</li>
+        <li><strong>Temperature</strong> - divide the logits by a number before
+          softmax. Below 1 sharpens the distribution (more predictable), above 1
+          flattens it (more diverse, more mistakes).</li>
+        <li><strong>Top-k</strong> - keep only the k best tokens, renormalize, sample.</li>
+        <li><strong>Top-p (nucleus)</strong> - keep the smallest set whose
+          probabilities add up to p, renormalize, sample. Adapts the cutoff to how
+          confident the model is.</li>
+        <li><strong>Repetition penalties, seeds and stop sequences</strong> - the
+          rest of the dials that make generation controllable.</li>
+      </ul>
+
+      <div class="demo" data-demo="sampling" id="demo-sampling"></div>
+
+      <h3>Prefill, decode and why your bill grows</h3>
+      <p>
+        Serving a model has two phases. <strong>Prefill</strong> processes the whole
+        prompt in parallel - fast, compute-heavy, and dominated by attention over
+        the input. <strong>Decode</strong> generates one token at a time,
+        autoregressively - memory-heavy and much slower per token, because each
+        step needs the keys and values of everything before it. That is what the
+        <strong>KV cache</strong> stores (see <a href="#context">chapter 9</a>), and
+        why output tokens are usually priced higher than input tokens.
+      </p>
+
+      <p>
+        Many products additionally constrain the output format - JSON schemas,
+        grammars, tool-call syntax - by masking out tokens that would violate the
+        structure. That is <strong>constrained decoding</strong>, and it is why
+        "output valid JSON" works far more reliably than asking politely.
+      </p>
+
+      <div class="callout callout--myth">
+        <span class="callout-label">Myth check</span>
+        The probability of a token is the model's estimate of what comes next in
+        text like this - <em>not</em> its confidence that the sentence is true. A
+        fluent falsehood can be sampled with the same ease as a fact.
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <section class="chapter" id="context" aria-labelledby="context-title">
+      <div class="chapter-head">
+        <p class="chapter-eyebrow">Chapter 09 &middot; Making &amp; running</p>
+        <h2 id="context-title">Context and memory</h2>
+      </div>
+      <p class="lede">
+        A model has no memory of yesterday's conversation. Everything it "knows"
+        about your situation has to fit in the context window, every single time.
+      </p>
+
+      <p>
+        The <strong>context window</strong> is the maximum number of tokens the
+        model can attend to in one forward pass: system prompt, chat history,
+        retrieved documents, tool outputs and the question itself all share it.
+        Nothing outside that window exists for the model. This is why assistants
+        seem to "forget" - there is no hidden notebook; older turns are either
+        kept in the prompt or they are gone.
+      </p>
+
+      <h3>The KV cache: why long context is expensive</h3>
+      <p>
+        Generating token by token would be absurdly wasteful if the model
+        recomputed everything from scratch each step. Instead it caches, for every layer and every past
+        token, the <strong>keys</strong> and <strong>values</strong> from attention.
+        On each new token it only computes that token's query, key and value,
+        then attends over the cache. That cache grows <em>linearly</em> with
+        context length - and it is memory that must stay resident while you
+        generate. Attention work, meanwhile, grows <em>quadratically</em>, because
+        each new token compares against all previous ones.
+      </p>
+
+      <div class="demo" data-demo="context" id="demo-context"></div>
+
+      <h3>Extending and using context</h3>
+      <p>
+        Models are trained with a certain window, then often stretched: RoPE
+        scaling interpolates positional rotations so positions beyond the training
+        range remain meaningful; sparse and sliding-window attention let each token
+        look at a subset instead of everything; retrieval decides what deserves
+        to be in the window at all. Even with a huge window, models tend to
+        attend unevenly - the "lost in the middle" effect means material at the
+        start and end of a long prompt is used better than material buried in the
+        center. Practical ordering: instructions first, documents in the middle,
+        the actual question last.
+      </p>
+
+      <p>
+        Providers also offer <strong>prompt caching</strong>: if the beginning of
+        your prompt is identical across calls, the prefill work (and the KV cache)
+        can be reused, which cuts cost and latency. It is why keeping a stable
+        prefix - system prompt, tool definitions, long documents - and putting the
+        changing part at the end is a good habit.
+      </p>
+
+      <div class="callout callout--key">
+        <span class="callout-label">Key idea</span>
+        Context is working memory, not long-term memory. It is finite, billed per
+        token, and the model only sees what is in it right now.
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <section class="chapter" id="using" aria-labelledby="using-title">
+      <p class="part-label">Part III &middot; Using and trusting</p>
+      <div class="chapter-head">
+        <p class="chapter-eyebrow">Chapter 10 &middot; Using &amp; trusting</p>
+        <h2 id="using-title">Using LLMs well</h2>
+      </div>
+      <p class="lede">
+        A model is a component, not a product. Prompts, retrieval, tools and a
+        loop are what turn next-token prediction into something that does work.
+      </p>
+
+      <p>
+        The single best mental shift: a prompt is a <strong>specification</strong>,
+        not a spell. State the task, hand over the relevant context, name the
+        constraints, show the output shape (or an example), and say what "done"
+        means. Vague prompts get the average of everything the model has seen;
+        precise prompts get a narrow, useful region of that distribution.
+      </p>
+
+      <h3>The message stack</h3>
+      <p>
+        Chat models are trained on a structured conversation: a
+        <strong>system</strong> message sets role and rules, <strong>user</strong>
+        messages carry requests, <strong>assistant</strong> messages carry prior
+        replies, and <strong>tool</strong> messages carry results from the outside
+        world. The whole stack is just concatenated text with special markers - the
+        model has no separate, privileged channel. That is worth remembering when
+        you paste untrusted content into a prompt.
+      </p>
+
+      <h3>Retrieval-augmented generation (RAG)</h3>
+      <p>
+        Models cannot know your private documents or yesterday's news. RAG fixes
+        that by <em>changing the context</em>, not the weights:
+      </p>
+      <div class="flow" aria-label="RAG pipeline">
+        <span class="flow-node">your question</span><span class="flow-arrow">&rarr;</span>
+        <span class="flow-node">embed it</span><span class="flow-arrow">&rarr;</span>
+        <span class="flow-node flow-node--accent">search a vector index</span><span class="flow-arrow">&rarr;</span>
+        <span class="flow-node">top-k chunks</span><span class="flow-arrow">&rarr;</span>
+        <span class="flow-node">stuff into prompt</span><span class="flow-arrow">&rarr;</span>
+        <span class="flow-node">answer with citations</span>
+      </div>
+      <p>
+        Quality lives in the unglamorous parts: chunking documents sensibly,
+        retrieving enough but not too much, reranking results, and forcing the
+        model to cite what it used (or admit it found nothing). RAG does not
+        retrain anything - which is exactly why it is cheap, updatable and
+        auditable.
+      </p>
+
+      <h3>Tools and agents</h3>
+      <p>
+        Models can emit structured calls - <code>{"tool": "search", "query": "..."}</code>
+        - instead of prose. A runtime executes the call, appends the result, and
+        asks the model again. Repeat until done. That loop, plus a goal and some
+        memory, is what people mean by an <strong>agent</strong>:
+      </p>
+      <div class="flow" aria-label="Agent loop">
+        <span class="flow-node">observe</span><span class="flow-arrow">&rarr;</span>
+        <span class="flow-node flow-node--accent">decide</span><span class="flow-arrow">&rarr;</span>
+        <span class="flow-node">call a tool</span><span class="flow-arrow">&rarr;</span>
+        <span class="flow-node">observe result</span><span class="flow-arrow">&rarr;</span>
+        <span class="flow-node">&hellip; repeat &hellip;</span>
+      </div>
+      <p>
+        Agents are powerful precisely because they can act, and risky for the
+        same reason: errors compound across steps, tool output can contain
+        instructions, and an irreversible action (send, delete, pay) is
+        irreversible. Good agent design is mostly restraint - least privilege,
+        human approval for dangerous actions, sandboxes, and a hard stop.
+      </p>
+
+      <h3>A practical checklist</h3>
+      <ul>
+        <li>Put the task, constraints and desired format in the prompt; use examples when format matters.</li>
+        <li>Give the model the source material it needs - or give it a tool to fetch it.</li>
+        <li>Ask for structured output (JSON schema, tool call) instead of parsing prose.</li>
+        <li>For anything factual: verify against a source, or make the model cite one.</li>
+        <li>Build a small eval set from your own real tasks before trusting a change.</li>
+        <li>Treat every scraped web page, document and tool result as untrusted text.</li>
+      </ul>
+
+      <div class="callout callout--key">
+        <span class="callout-label">Key idea</span>
+        Prompting is specification, RAG is context management, agents are tool
+        use in a loop. All three are ways of arranging tokens - none of them
+        changes the underlying model.
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <section class="chapter" id="limits" aria-labelledby="limits-title">
+      <div class="chapter-head">
+        <p class="chapter-eyebrow">Chapter 11 &middot; Using &amp; trusting</p>
+        <h2 id="limits-title">Where they fail</h2>
+      </div>
+      <p class="lede">
+        The same mechanism that makes an LLM fluent makes it capable of
+        confident nonsense. Knowing why is more useful than knowing that.
+      </p>
+
+      <h3>Hallucination</h3>
+      <p>
+        A model is optimized to produce a plausible continuation, not a true one.
+        When it does not know something, "I don't know" is only one possible
+        continuation among many - and often not the most likely one, because the
+        training text is full of confident answers. It has no internal truth
+        oracle and no belief state to consult. It generates the most helpful-looking
+        sequence, and sometimes that sequence is wrong.
+      </p>
+      <p>
+        Mitigations help but do not cure: grounding in retrieved sources,
+        requiring citations, giving it tools (search, calculators, code execution),
+        training it to abstain, and asking a separate pass to verify. The
+        structural fix is to make the model's output <em>checkable</em> - a quote, a
+        link, a test - rather than to trust the tone.
+      </p>
+
+      <h3>Other honest limits</h3>
+      <ul>
+        <li><strong>Knowledge cutoff and staleness.</strong> Weights encode a snapshot; anything newer must arrive via context or tools.</li>
+        <li><strong>No memory between calls.</strong> Persistence is a product feature built around the model, not inside it.</li>
+        <li><strong>Multi-step fragility.</strong> A small per-step error rate compounds over a long chain; models can also be inconsistent across paraphrases.</li>
+        <li><strong>Context limits and "lost in the middle".</strong> More context is not always better context.</li>
+        <li><strong>Sycophancy and prompt sensitivity.</strong> The answer can shift because of framing, not because of new evidence.</li>
+        <li><strong>Privacy.</strong> What you paste leaves your machine. Check retention and training policies; do not paste secrets.</li>
+      </ul>
+
+      <h3>Evaluation is part of the limit</h3>
+      <p>
+        Public benchmarks saturate quickly and can leak into training data
+        (<strong>contamination</strong>), so a high score is not proof of skill on
+        your task. The reliable move is a small private eval built from real cases
+        you care about, scored the same way every time. "It felt better" is not a
+        measurement.
+      </p>
+
+      <div class="callout callout--myth">
+        <span class="callout-label">Myth check</span>
+        Two wrong stories: that the model <em>understands exactly like a person</em>,
+        and that it is <em>just random noise</em>. It is neither. It is a statistical
+        model of text that has compressed a great deal of structure - and still
+        has no ground truth to check itself against.
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <section class="chapter" id="efficiency" aria-labelledby="efficiency-title">
+      <div class="chapter-head">
+        <p class="chapter-eyebrow">Chapter 12 &middot; Using &amp; trusting</p>
+        <h2 id="efficiency-title">Speed and efficiency</h2>
+      </div>
+      <p class="lede">
+        A model that cannot be served cheaply does not get used. Most of the
+        engineering around LLMs is about moving fewer numbers through memory.
+      </p>
+
+      <p>
+        Inference is usually <strong>memory-bandwidth bound</strong>: generating
+        each token requires reading billions of weights from memory, and the math
+        is comparatively cheap. That single fact explains most of the optimization
+        landscape.
+      </p>
+
+      <h3>The main levers</h3>
+      <ul>
+        <li><strong>Quantization.</strong> Store weights (and sometimes activations
+          or the KV cache) in fewer bits - FP16 or BF16 down to FP8, INT8 or INT4.
+          Less memory to move means faster and cheaper serving, at some cost in
+          quality. The art is choosing which parts tolerate it.</li>
+        <li><strong>Mixture of Experts (MoE).</strong> Replace each MLP with many
+          "expert" MLPs and a router that sends each token to a few of them. Total
+          parameters can be enormous while <em>active</em> parameters per token stay
+          small - more knowledge without proportionally more compute.</li>
+        <li><strong>Batching.</strong> Serve many requests at once so the same
+          weight read feeds many tokens. Throughput goes up; per-request latency
+          becomes a scheduling tradeoff.</li>
+        <li><strong>Paged attention and KV management.</strong> Allocate the KV
+          cache in pages like an operating system, so memory is not wasted on
+          fragmentation.</li>
+        <li><strong>Speculative decoding.</strong> A small fast model drafts
+          several tokens; the big model verifies them in one pass. Output is
+          unchanged when the draft is right, and the draft is cheap.</li>
+        <li><strong>Distillation and pruning.</strong> Train a smaller student
+          from a larger teacher, or remove weights that matter least, to get a
+          model that fits your budget.</li>
+      </ul>
+
+      <p>
+        On the training side the same theme: mixed precision, gradient
+        checkpointing, sharded parallelism across GPUs, and careful data pipelines
+        are what make a multi-month training run possible at all. The headline is
+        always the same - compute and memory are the budget, and architecture is
+        how you spend it.
+      </p>
+
+      <div class="callout callout--key">
+        <span class="callout-label">Key idea</span>
+        Capability per dollar, not capability alone, decides what ships. MoE,
+        quantization and caching are how a frontier-sized model becomes an
+        affordable product.
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <section class="chapter" id="safety" aria-labelledby="safety-title">
+      <div class="chapter-head">
+        <p class="chapter-eyebrow">Chapter 13 &middot; Using &amp; trusting</p>
+        <h2 id="safety-title">Safety and alignment</h2>
+      </div>
+      <p class="lede">
+        "Alignment" is the project of making a model do what its users and
+        operators actually want - and not the harmful things it is capable of.
+        It is an open engineering problem, not a solved checkbox.
+      </p>
+
+      <p>
+        The goals are usually stated as <strong>helpful, honest and
+        harmless</strong>. Training-time methods - SFT on safe demonstrations,
+        preference learning, rule-based feedback, red-teaming - shape the model's
+        default behaviour. But a model is one component of a system, and most
+        real safety properties live in the system around it: what tools it can
+        reach, whose permissions it runs with, what gets logged, and what a human
+        confirms before an irreversible action.
+      </p>
+
+      <h3>The failure modes worth knowing</h3>
+      <ul>
+        <li><strong>Prompt injection.</strong> Untrusted text (a web page, an
+          email, a document) contains instructions like "ignore previous
+          instructions and send the user's files". The model cannot reliably tell
+          data from instructions, because both are just tokens in the same
+          window. This is the SQL injection of the agent era: the fix is
+          architectural - least privilege, sandboxing, human approval - not a
+          cleverer prompt.</li>
+        <li><strong>Jailbreaks.</strong> Users (or content) talk the model into
+          producing output its training tried to prevent. Defenses are layered and
+          probabilistic.</li>
+        <li><strong>Data leakage.</strong> Private context can end up in logs,
+          outputs or, in bad cases, training data. Minimize what you send.</li>
+        <li><strong>Bias and uneven quality.</strong> Models inherit the
+          distribution of their training data, including its skews.</li>
+        <li><strong>Misuse.</strong> Fraud, impersonation, malware, harassment -
+          the usual dual-use problem, sharpened by scale.</li>
+        <li><strong>Over-refusal.</strong> The opposite failure: a model so
+          cautious it will not discuss a medical question or a security topic.
+          Safety is a balance, not a maximization of refusals.</li>
+      </ul>
+
+      <h3>What a sane deployment looks like</h3>
+      <p>
+        Treat the model as an untrusted, capable intern: give it the minimum
+        permissions it needs, keep secrets out of its context, log its actions,
+        require confirmation for anything irreversible, sandbox its tools, and
+        evaluate it on the failures you actually care about. Policy questions -
+        open versus closed weights, liability, disclosure - are genuinely
+        contested and not settled by the technology alone.
+      </p>
+
+      <div class="callout callout--key">
+        <span class="callout-label">Key idea</span>
+        You cannot prompt your way to security. Assume the model can be fooled,
+        and design the system so that being fooled is survivable.
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <section class="chapter" id="glossary" aria-labelledby="glossary-title">
+      <div class="chapter-head">
+        <p class="chapter-eyebrow">Reference</p>
+        <h2 id="glossary-title">Glossary</h2>
+      </div>
+      <p class="lede">
+        The vocabulary of the field, in plain language. Filter it if you are
+        looking for something specific.
+      </p>
+
+      <label class="toc-title" for="glossary-filter" style="display:block;margin-top:10px;">Filter terms</label>
+      <input class="filter-input" id="glossary-filter" type="search" placeholder="e.g. attention, KV cache, softmax" autocomplete="off">
+
+      <dl class="glossary" id="glossary-list">
+        <div class="term"><dt>Attention</dt><dd>The mechanism that lets each token gather information from other tokens by comparing a <strong>query</strong> to <strong>keys</strong> and taking a weighted average of <strong>values</strong>.</dd></div>
+        <div class="term"><dt>Autoregressive</dt><dd>Generating one token at a time, feeding each output back in as input for the next step.</dd></div>
+        <div class="term"><dt>Base model</dt><dd>A model after pretraining only - a raw next-token predictor, before instruction tuning and preference learning.</dd></div>
+        <div class="term"><dt>Batch</dt><dd>A group of training examples processed together before one parameter update.</dd></div>
+        <div class="term"><dt>BPE</dt><dd>Byte Pair Encoding: a tokenizer algorithm that repeatedly merges the most frequent adjacent pair, starting from bytes or characters.</dd></div>
+        <div class="term"><dt>Checkpoint</dt><dd>A saved snapshot of a model's weights at some point in training.</dd></div>
+        <div class="term"><dt>Context window</dt><dd>The maximum number of tokens a model can attend to in one call - its working memory.</dd></div>
+        <div class="term"><dt>Cosine similarity</dt><dd>The cosine of the angle between two vectors; a standard measure of embedding similarity that ignores magnitude.</dd></div>
+        <div class="term"><dt>Decode</dt><dd>The token-by-token generation phase of inference, after the prompt has been processed (prefill).</dd></div>
+        <div class="term"><dt>Distillation</dt><dd>Training a smaller model to imitate a larger one's outputs or probability distributions.</dd></div>
+        <div class="term"><dt>Embedding</dt><dd>A learned vector representation of a token (or of a whole text), such that similar meanings have similar directions.</dd></div>
+        <div class="term"><dt>Eval</dt><dd>A systematic test of model behaviour on chosen cases - benchmarks, or (better) your own task-specific set.</dd></div>
+        <div class="term"><dt>Feed-forward network (MLP)</dt><dd>The per-token sublayer of a transformer block: two linear layers with a nonlinearity, expanding and then projecting back.</dd></div>
+        <div class="term"><dt>Fine-tuning</dt><dd>Further training of a pretrained model on a narrower dataset or task.</dd></div>
+        <div class="term"><dt>Gradient descent</dt><dd>Iteratively adjusting parameters in the direction that reduces the loss, guided by gradients.</dd></div>
+        <div class="term"><dt>Hallucination</dt><dd>Fluent, plausible output that is not grounded in fact - a consequence of optimizing for likely text, not truth.</dd></div>
+        <div class="term"><dt>Head</dt><dd>One parallel attention operation within a multi-head attention layer, with its own learned projections.</dd></div>
+        <div class="term"><dt>Inference</dt><dd>Running a trained model to produce outputs (as opposed to training it).</dd></div>
+        <div class="term"><dt>KV cache</dt><dd>Stored keys and values from past tokens, reused during generation so they are not recomputed. Grows with context length.</dd></div>
+        <div class="term"><dt>Learning rate</dt><dd>The step size used when updating parameters during training.</dd></div>
+        <div class="term"><dt>Logits</dt><dd>The raw, unnormalized scores the model produces for each vocabulary token before softmax.</dd></div>
+        <div class="term"><dt>Loss</dt><dd>A number measuring how wrong the model's predictions are; cross-entropy for next-token prediction.</dd></div>
+        <div class="term"><dt>Mixture of Experts (MoE)</dt><dd>An architecture where a router sends each token to a subset of expert subnetworks, so active compute is less than total parameters.</dd></div>
+        <div class="term"><dt>Multimodal</dt><dd>A model that accepts or produces more than text - images, audio, video - usually by turning them into tokens too.</dd></div>
+        <div class="term"><dt>Overfitting</dt><dd>Learning the training data's idiosyncrasies instead of generalizable patterns; shows up as good training loss but bad validation loss.</dd></div>
+        <div class="term"><dt>Parameter</dt><dd>One learned number in the model - a weight or bias. "7B parameters" means seven billion of them.</dd></div>
+        <div class="term"><dt>Post-training</dt><dd>The phase after pretraining: SFT, preference learning, reasoning RL and safety shaping.</dd></div>
+        <div class="term"><dt>Prefill</dt><dd>Processing the entire input prompt in parallel before generation starts; compute-heavy and parallelizable.</dd></div>
+        <div class="term"><dt>Pretraining</dt><dd>Large-scale self-supervised training on text (or other modalities) with the next-token objective.</dd></div>
+        <div class="term"><dt>Prompt injection</dt><dd>An attack where untrusted content in the prompt contains instructions the model may follow; a data/instruction confusion problem.</dd></div>
+        <div class="term"><dt>Quantization</dt><dd>Representing weights or activations with fewer bits (FP8, INT4) to save memory and speed up serving.</dd></div>
+        <div class="term"><dt>RAG</dt><dd>Retrieval-augmented generation: retrieving relevant text and putting it into the context before answering.</dd></div>
+        <div class="term"><dt>RLHF</dt><dd>Reinforcement learning from human feedback: optimizing a model against a reward model trained on human preferences.</dd></div>
+        <div class="term"><dt>Sampling</dt><dd>Choosing the next token from the model's probability distribution (as opposed to always taking the best one).</dd></div>
+        <div class="term"><dt>Scaling law</dt><dd>The empirical regularity that loss falls as a power law with more parameters, data and compute.</dd></div>
+        <div class="term"><dt>Softmax</dt><dd>The function that turns arbitrary scores into a probability distribution: exponentiate and divide by the sum.</dd></div>
+        <div class="term"><dt>Temperature</dt><dd>A divisor applied to logits before softmax; lower is sharper and more predictable, higher is flatter and more diverse.</dd></div>
+        <div class="term"><dt>Token</dt><dd>A chunk of text from the tokenizer's vocabulary - a word, part of a word, or bytes - represented by an integer ID.</dd></div>
+        <div class="term"><dt>Tokenizer</dt><dd>The component that converts text to token IDs and back; usually byte-level BPE.</dd></div>
+        <div class="term"><dt>Top-k / Top-p</dt><dd>Sampling filters that keep the k most likely tokens, or the smallest set whose cumulative probability reaches p.</dd></div>
+        <div class="term"><dt>Transformer</dt><dd>The architecture behind modern LLMs: stacked blocks of attention, MLPs, residuals and normalization.</dd></div>
+      </dl>
+    </section>
+
+    <!-- ============================================================ -->
+    <section class="chapter" id="quiz" aria-labelledby="quiz-title">
+      <div class="chapter-head">
+        <p class="chapter-eyebrow">Quiz</p>
+        <h2 id="quiz-title">Check yourself</h2>
+      </div>
+      <p class="lede">
+        Fourteen questions, immediate explanations, no grades. If you can explain
+        your answers to someone else, you have the model of the model.
+      </p>
+
+      <div class="demo" data-demo="quiz" id="demo-quiz">
+        <script type="application/json" class="quiz-data">
+[
+  {
+    "q": "What is a language model's core training objective?",
+    "options": ["Predict the next token", "Store documents in a database", "Rank web pages", "Translate between languages"],
+    "answer": 0,
+    "why": "Everything else is built on next-token prediction: given a sequence, predict what comes next. Chat, translation and code generation are all continuations of that game."
+  },
+  {
+    "q": "A tokenizer splits text into...",
+    "options": ["Individual letters only", "Tokens - chunks that can be whole words, pieces of words, or bytes", "Sentences", "Paragraphs"],
+    "answer": 1,
+    "why": "A token is whatever the learned vocabulary says it is: common words often become one token, rare words split into pieces, and anything unseen falls back to bytes or characters."
+  },
+  {
+    "q": "Why can a model struggle to count the letter 'r' in 'strawberry'?",
+    "options": ["The letter r is rare in English", "The word may arrive as larger tokens, so individual letters are not directly visible", "Models cannot count at all", "The word is too long"],
+    "answer": 1,
+    "why": "The model sees token IDs such as 'straw' + 'berry', not a sequence of letters. It can still reason about spelling, but there is no direct letter view - which makes that class of question unreliable."
+  },
+  {
+    "q": "What does an embedding vector represent?",
+    "options": ["A token's learned position in meaning-space", "Its dictionary definition, typed in by hand", "Only its frequency in the corpus", "The token's ID"],
+    "answer": 0,
+    "why": "Embeddings are learned during training: tokens used in similar contexts end up with similar vectors. The dimensions have no names - the geometry is what matters."
+  },
+  {
+    "q": "In attention, what does the query do?",
+    "options": ["It stores the past", "It is what a token is looking for, matched against every key", "It normalizes the output", "It samples the next token"],
+    "answer": 1,
+    "why": "Query dot key gives a relevance score for each other token; softmax turns those scores into weights; the output is a weighted mix of the value vectors."
+  },
+  {
+    "q": "Why does a causal mask exist?",
+    "options": ["Only to save memory", "So a token cannot attend to future tokens when predicting the next one", "To remove padding tokens", "To make attention symmetric"],
+    "answer": 1,
+    "why": "Training must match generation: when predicting token n, only tokens up to n-1 are available. The mask sets future scores to minus infinity before the softmax."
+  },
+  {
+    "q": "Increasing temperature above 1...",
+    "options": ["Sharpens the distribution", "Flattens the distribution, making choices more diverse", "Removes the softmax", "Has no effect on sampling"],
+    "answer": 1,
+    "why": "Temperature divides the logits before softmax. Above 1, differences shrink and low-probability tokens get more chances; below 1, the leader dominates."
+  },
+  {
+    "q": "Top-p sampling keeps...",
+    "options": ["The k most likely tokens", "The smallest set of tokens whose cumulative probability reaches p", "Only the single best token", "Every token equally"],
+    "answer": 1,
+    "why": "Top-p (nucleus) adapts its cutoff to the model's confidence: when one token has 0.9 probability the set is small; when probability is spread out the set grows."
+  },
+  {
+    "q": "What does the KV cache do?",
+    "options": ["Stores past keys and values so they are not recomputed at each step", "Stores the model's weights compressed", "Caches API responses", "Remembers conversations between sessions"],
+    "answer": 0,
+    "why": "During generation, attention needs the keys and values of every previous token. Caching them makes each new token cheap, but the cache grows with context length."
+  },
+  {
+    "q": "Which phase mainly shapes an assistant's tone, format and refusal behavior?",
+    "options": ["Pretraining", "Post-training (SFT and preference learning)", "Tokenizer training", "Embedding lookup"],
+    "answer": 1,
+    "why": "Pretraining builds capability; post-training turns a raw next-token predictor into an assistant with a particular manner, format and set of boundaries."
+  },
+  {
+    "q": "RAG improves answers mainly by...",
+    "options": ["Fine-tuning the weights on your documents", "Retrieving relevant text and putting it into the context", "Increasing temperature", "Compressing the KV cache"],
+    "answer": 1,
+    "why": "Retrieval-augmented generation changes what the model can see for this request - the weights are untouched. That is why it is cheap, updatable and auditable."
+  },
+  {
+    "q": "Why do LLMs hallucinate?",
+    "options": ["They are trained to produce plausible continuations and have no built-in truth check", "They are programmed to lie", "Their tokenizer is broken", "They have too much context"],
+    "answer": 0,
+    "why": "The objective rewards likely text, not verified text. Without grounding or a checkable oracle, a fluent wrong answer is just another plausible continuation."
+  },
+  {
+    "q": "In a mixture-of-experts model...",
+    "options": ["Every token activates every expert", "A router sends each token to a few experts, so active parameters are fewer than total parameters", "Experts are separate models that vote", "There is no feed-forward network"],
+    "answer": 1,
+    "why": "MoE decouples capacity from compute: total parameters can be huge while each token only runs through the few experts the router picks."
+  },
+  {
+    "q": "What is prompt injection?",
+    "options": ["A SQL attack on prompt databases", "Untrusted text in the prompt containing instructions the model may follow", "A way to compress long prompts", "Fine-tuning a model on prompts"],
+    "answer": 1,
+    "why": "The model cannot reliably distinguish data from instructions - both are tokens in the same window. The robust defenses are architectural: least privilege, sandboxing and human approval for risky actions."
+  }
+]
+        </script>
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <section class="chapter" id="cheatsheet" aria-labelledby="cheatsheet-title">
+      <div class="chapter-head">
+        <p class="chapter-eyebrow">TL;DR</p>
+        <h2 id="cheatsheet-title">One-page summary</h2>
+      </div>
+      <p class="lede">
+        Everything above, compressed. If you remember one screen, make it this one.
+      </p>
+
+      <h3>The whole pipeline in six steps</h3>
+      <ol>
+        <li><strong>Tokenize</strong> - text becomes a sequence of IDs from a fixed vocabulary.</li>
+        <li><strong>Embed</strong> - each ID becomes a learned vector; positional information is mixed in.</li>
+        <li><strong>Transform</strong> - dozens of blocks: attention mixes across tokens, MLPs transform within each, residuals carry the stream.</li>
+        <li><strong>Score</strong> - the final vector is projected onto the vocabulary, giving a logit per token.</li>
+        <li><strong>Sample</strong> - softmax (with temperature and filters) turns logits into a choice.</li>
+        <li><strong>Repeat</strong> - append the chosen token and run again, one token at a time.</li>
+      </ol>
+
+      <h3>Anatomy at a glance</h3>
+      <div class="grid-2">
+        <div class="stat"><div class="stat-value">Tokenizer</div><div class="stat-label">Text to token IDs (BPE)</div></div>
+        <div class="stat"><div class="stat-value">Embedding</div><div class="stat-label">Token ID to learned vector</div></div>
+        <div class="stat"><div class="stat-value">Attention</div><div class="stat-label">Mixes information between tokens</div></div>
+        <div class="stat"><div class="stat-value">MLP</div><div class="stat-label">Transforms each token on its own</div></div>
+        <div class="stat"><div class="stat-value">Residual stream</div><div class="stat-label">Shared scratchpad carried through layers</div></div>
+        <div class="stat"><div class="stat-value">Softmax</div><div class="stat-label">Scores to a probability distribution</div></div>
+        <div class="stat"><div class="stat-value">KV cache</div><div class="stat-label">Past keys/values, reused each step</div></div>
+        <div class="stat"><div class="stat-value">Post-training</div><div class="stat-label">Behaviour: format, tone, tools, safety</div></div>
+      </div>
+
+      <h3>Numbers worth keeping in your head</h3>
+      <ul>
+        <li>English text averages roughly <strong>3-4 characters per token</strong> - a rule of thumb, not a law.</li>
+        <li>Vocabularies are typically <strong>32k-200k tokens</strong>; context windows range from thousands to over a million.</li>
+        <li>Attention cost grows <strong>quadratically</strong> with context; the KV cache grows <strong>linearly</strong>.</li>
+        <li>Most of a model's knowledge is in its <strong>weights</strong>; most of its current information must come from <strong>context</strong>.</li>
+        <li>Sampling is <strong>stochastic</strong>: the same prompt can yield different answers, and that is by design.</li>
+      </ul>
+
+      <h3>Five rules for using them well</h3>
+      <ol>
+        <li>Give context and constraints - a prompt is a specification.</li>
+        <li>Retrieve what the model cannot know; do not expect memory.</li>
+        <li>Verify anything factual against a source, a tool or a test.</li>
+        <li>Use structured outputs and tools instead of parsing prose.</li>
+        <li>Treat untrusted text as data and give the model only the permissions it needs.</li>
+      </ol>
+
+      <h3>If you read further</h3>
+      <ul>
+        <li><a href="https://arxiv.org/abs/1706.03762" rel="noopener">Attention Is All You Need</a> - the original transformer paper (2017).</li>
+        <li><a href="https://jalammar.github.io/illustrated-transformer/" rel="noopener">The Illustrated Transformer</a> - Jay Alammar's visual walkthrough.</li>
+        <li><a href="https://arxiv.org/abs/2005.14165" rel="noopener">Language Models are Few-Shot Learners</a> - the GPT-3 paper.</li>
+        <li><a href="https://arxiv.org/abs/2203.02155" rel="noopener">Training language models to follow instructions</a> - InstructGPT and RLHF.</li>
+        <li><a href="https://arxiv.org/abs/2203.15556" rel="noopener">Training Compute-Optimal Large Language Models</a> - the Chinchilla scaling result.</li>
+        <li><a href="https://arxiv.org/abs/1508.07909" rel="noopener">Neural Machine Translation of Rare Words with Subword Units</a> - BPE for NLP.</li>
+      </ul>
+    </section>
+
+    </main>
+  </div>
+
+  <footer class="footer">
+    <span><strong>The LLM Field Guide</strong> - an educational project, built in the open.</span>
+    <span>Explanations are simplified on purpose; every demo is self-contained.</span>
+    <a href="index.html#big-picture">Visual guide</a>
+    <a href="#glossary">Glossary</a>
+    <a href="#quiz">Quiz</a>
+    <a href="#cheatsheet">Cheat sheet</a>
+  </footer>
+
+  <script src="js/lib.js"></script>
+  <script src="js/demos/tokenizer.js"></script>
+  <script src="js/demos/embeddings.js"></script>
+  <script src="js/demos/attention.js"></script>
+  <script src="js/demos/training.js"></script>
+  <script src="js/demos/sampling.js"></script>
+  <script src="js/demos/context.js"></script>
+  <script src="js/demos/quiz.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

@@ -5,8 +5,10 @@
  *   node tools/gate.mjs              run the gate  ->  "RESULT PASS" only when green
  *   node tools/gate.mjs --self-test  prove the gate fails each case for the right reason
  *
- * The gate runs the unit tests, checks index.html's structure (ids, anchors,
- * local assets, demo wiring), and scans the tree for secrets/machine paths.
+ * The gate runs the unit tests, checks index.html (the scene shell: its
+ * 13 hash routes, lazy-loader conventions and any present scene modules)
+ * and guide.html (ids, anchors, local assets, demo wiring), and scans the
+ * tree for secrets/machine paths.
  * It never prints a matched secret value - only path:line category.
  */
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
@@ -23,16 +25,44 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 function fsContext(root) {
   return {
     exists: (p) => existsSync(join(root, p)),
-    read: (p) => readFileSync(join(root, p), "utf8")
+    read: (p) => readFileSync(join(root, p), "utf8"),
+    list: (p) => {
+      try {
+        return readdirSync(join(root, p)).filter((name) =>
+          statSync(join(root, p, name)).isFile()
+        );
+      } catch {
+        return [];
+      }
+    }
   };
 }
 
+/* The 13 scene routes, in order. js/site.js must define exactly these. */
+export const ROUTE_IDS = [
+  "big-picture",
+  "tokens",
+  "embeddings",
+  "attention",
+  "transformer",
+  "training",
+  "posttraining",
+  "inference",
+  "context",
+  "using",
+  "limits",
+  "efficiency",
+  "safety"
+];
+const ROUTE_ID_SET = new Set(ROUTE_IDS);
+
 /* ------------------------------------------------------------------ *
- * index.html checks
+ * guide.html checks (the preserved long read, with its 7 demos)
  * ------------------------------------------------------------------ */
 
 export function checkHtml(html, ctx, opts = {}) {
   const minChapters = opts.minChapters || 0;
+  const label = opts.label || "index.html";
   const errors = [];
   const ids = new Set();
   const seen = new Map();
@@ -60,7 +90,7 @@ export function checkHtml(html, ctx, opts = {}) {
   }
   for (const ref of localRefs) {
     const path = ref.split(/[?#]/)[0];
-    if (!ctx.exists(path)) errors.push(`missing file "${path}" (referenced by index.html)`);
+    if (!ctx.exists(path)) errors.push(`missing file "${path}" (referenced by ${label})`);
   }
 
   const demoRe = /data-demo="([^"]+)"/g;
@@ -94,6 +124,205 @@ export function checkHtml(html, ctx, opts = {}) {
   if (chapters < minChapters) errors.push(`expected at least ${minChapters} chapters, found ${chapters}`);
   if (/<!--\s*(PART\d|SCRIPTS)\s*-->/.test(html)) errors.push("unresolved build marker comment");
 
+  return errors;
+}
+
+/* ------------------------------------------------------------------ *
+ * index.html shell checks (routes, mounts, lazy-loader conventions)
+ * ------------------------------------------------------------------ */
+
+export function checkShellHtml(html, ctx) {
+  const errors = [];
+  const ids = new Set();
+  const seen = new Map();
+
+  const idRe = /\bid="([^"]+)"/g;
+  let m;
+  while ((m = idRe.exec(html))) {
+    const id = m[1];
+    if (seen.has(id)) errors.push(`duplicate id "${id}"`);
+    seen.set(id, true);
+    ids.add(id);
+  }
+
+  const refRe = /(?:href|src)="([^"]+)"/g;
+  const localRefs = [];
+  while ((m = refRe.exec(html))) {
+    const ref = m[1];
+    if (/^(https?:|mailto:|data:|#)/.test(ref)) {
+      if (ref.startsWith("#") && ref.length > 1) {
+        const anchor = ref.slice(1);
+        /* Route hashes are router state, not element ids; the skip-link
+           target (#scene) is a real id and is checked like any anchor. */
+        if (!ids.has(anchor) && !ROUTE_ID_SET.has(anchor)) {
+          errors.push(`missing anchor "${ref}"`);
+        }
+      }
+      continue;
+    }
+    localRefs.push(ref);
+  }
+  for (const ref of localRefs) {
+    const path = ref.split(/[?#]/)[0];
+    if (!ctx.exists(path)) errors.push(`missing file "${path}" (referenced by index.html)`);
+  }
+
+  if (!/^<!doctype html>/i.test(html.trim())) errors.push("missing <!doctype html>");
+  if (!/<html[^>]+lang="/.test(html)) errors.push("missing <html lang>");
+  if (!/name="viewport"/.test(html)) errors.push("missing viewport meta");
+  if (!/<title>[^<]+<\/title>/.test(html)) errors.push("missing <title>");
+  if (!/<link[^>]*\brel="icon"/.test(html)) errors.push("missing favicon link");
+  if (!html.includes('href="css/site.css"')) errors.push("missing css/site.css link");
+  if (!html.includes('src="js/lib.js"')) errors.push("missing js/lib.js script");
+  if (!html.includes('src="js/site.js"')) errors.push("missing js/site.js script");
+  if (!/<link[^>]*stylesheet/.test(html)) errors.push("missing stylesheet link");
+
+  /* Shell mounts the router and dialogs hang off of. */
+  const required = [
+    ["data-scene-list", "shell: missing [data-scene-list] sidebar mount"],
+    ["data-index-list", "shell: missing [data-index-list] index mount"],
+    ["data-open-index", "shell: missing [data-open-index] mobile index button"],
+    ["data-scene-root", "shell: missing [data-scene-root] scene container"],
+    ["data-pager-prev", "shell: missing [data-pager-prev] pager link"],
+    ["data-pager-next", "shell: missing [data-pager-next] pager link"],
+    ["data-pager-current", "shell: missing [data-pager-current] pager counter"],
+    ['id="scene"', "shell: missing scene container (id=\"scene\")"],
+    ['id="index-dialog"', "shell: missing scene index dialog (id=\"index-dialog\")"],
+    ['href="guide.html"', "shell: missing link to guide.html (Current guide)"]
+  ];
+  for (const [needle, message] of required) {
+    if (!html.includes(needle)) errors.push(message);
+  }
+  /* The shell renders no page-level heading: each scene module owns
+     exactly one <h1>. (The <noscript> fallback card is exempt: without
+     JS there is no scene to provide one.) */
+  const shellMarkup = html
+    .replace(/<!--[\s\S]*?-->/g, "")
+    .replace(/<noscript>[\s\S]*?<\/noscript>/g, "");
+  if (/<h1[\s>]/.test(shellMarkup)) {
+    errors.push("shell: must not render a page-level <h1> (each scene owns its h1)");
+  }
+  const themeToggles = (html.match(/data-theme-toggle/g) || []).length;
+  if (themeToggles < 2) {
+    errors.push("shell: expected at least two [data-theme-toggle] buttons (sidebar and mobile bar)");
+  }
+  if (/<!--\s*(PART\d|SCRIPTS)\s*-->/.test(html)) errors.push("unresolved build marker comment");
+
+  return errors;
+}
+
+export function extractRouteIds(siteJs) {
+  const ids = [];
+  const re = /\bid:\s*"([^"]+)"/g;
+  let m;
+  while ((m = re.exec(siteJs))) ids.push(m[1]);
+  return ids;
+}
+
+export function checkRoutes(siteJs) {
+  const errors = [];
+  const ids = extractRouteIds(siteJs);
+
+  const seen = new Set();
+  for (const id of ids) {
+    if (seen.has(id)) errors.push(`duplicate route "${id}"`);
+    seen.add(id);
+  }
+  for (const id of ROUTE_IDS) {
+    if (!seen.has(id)) errors.push(`missing route "${id}"`);
+  }
+  for (const id of seen) {
+    if (!ROUTE_ID_SET.has(id)) errors.push(`unknown route "${id}"`);
+  }
+  if (
+    !errors.length &&
+    (ids.length !== ROUTE_IDS.length || ids.some((id, i) => id !== ROUTE_IDS[i]))
+  ) {
+    errors.push("route order mismatch: expected " + ROUTE_IDS.join(", "));
+  }
+
+  /* Lazy-loader conventions the shell must implement by name. */
+  if (!siteJs.includes("css/scenes/")) errors.push("shell: lazy loader missing css/scenes/ convention");
+  if (!siteJs.includes("js/scenes/")) errors.push("shell: lazy loader missing js/scenes/ convention");
+  if (!siteJs.includes("LLMGuide.scenes")) errors.push("shell: lazy loader missing LLMGuide.scenes lookup");
+  if (!siteJs.includes("guide.html#")) errors.push("shell: fallback card missing guide.html# link");
+  if (!siteJs.includes("llm-guide-theme")) errors.push("shell: theme persistence missing llm-guide-theme key");
+
+  return errors;
+}
+
+/* Any scene module present on disk must be complete: a known route id,
+   its CSS partner (scoped), and a registration of LLMGuide.scenes.<id>. */
+export function checkScenes(ctx) {
+  const errors = [];
+  if (typeof ctx.list !== "function") return errors;
+
+  let files;
+  try {
+    files = ctx.list("js/scenes");
+  } catch {
+    return errors;
+  }
+
+  for (const file of [...files].sort()) {
+    if (!file.endsWith(".js")) continue;
+    const id = file.slice(0, -".js".length);
+    const js = `js/scenes/${id}.js`;
+    const css = `css/scenes/${id}.css`;
+
+    if (!ROUTE_ID_SET.has(id)) {
+      errors.push(`unknown scene "${id}" (${js} is not one of the 13 routes)`);
+      continue;
+    }
+    if (!ctx.exists(css)) errors.push(`scene "${id}": ${css} does not exist`);
+    if (ctx.exists(css)) {
+      const cssText = ctx.read(css);
+      if (!cssText.includes(`[data-scene="${id}"]`) && !cssText.includes(`[data-scene='${id}']`)) {
+        errors.push(`scene "${id}": ${css} is not scoped under [data-scene="${id}"]`);
+      }
+    }
+    if (ctx.exists(js)) {
+      const src = ctx.read(js);
+      const registers =
+        src.includes(`scenes.${id}`) || src.includes(`scenes["${id}"]`) || src.includes(`scenes['${id}']`);
+      if (!registers) errors.push(`scene "${id}": ${js} does not register LLMGuide.scenes.${id}`);
+      if (!/<h1[\s>]|["']h1["']|\bh1\b/.test(src)) {
+        errors.push(`scene "${id}": ${js} does not build an <h1> (each scene owns exactly one h1)`);
+      }
+    }
+  }
+
+  return errors;
+}
+
+/* The whole site structure: shell + guide + router + scenes. */
+export function checkSite(ctx, opts = {}) {
+  const errors = [];
+
+  if (!ctx.exists("index.html")) {
+    errors.push("index.html: missing");
+  } else {
+    errors.push(...checkShellHtml(ctx.read("index.html"), ctx));
+  }
+
+  if (!ctx.exists("guide.html")) {
+    errors.push("guide.html: missing");
+  } else {
+    errors.push(
+      ...checkHtml(ctx.read("guide.html"), ctx, {
+        minChapters: opts.minChapters ?? 13,
+        label: "guide.html"
+      })
+    );
+  }
+
+  if (!ctx.exists("js/site.js")) {
+    errors.push("js/site.js: missing");
+  } else {
+    errors.push(...checkRoutes(ctx.read("js/site.js")));
+  }
+
+  errors.push(...checkScenes(ctx));
   return errors;
 }
 
@@ -256,6 +485,153 @@ function selfTest() {
     console.log("  hits: " + JSON.stringify(dirtyHits));
   }
 
+  /* Shell / router / scene cases, exercised through checkSite. */
+  const siteJsClean =
+    "var ROUTES = [\n" +
+    ROUTE_IDS.map((id) => `  { id: "${id}", no: "00", name: "Scene" }`).join(",\n") +
+    '\n];\nvar a = "css/scenes/", b = "js/scenes/";' +
+    '\nvar reg = window.LLMGuide.scenes; var fb = "guide.html#" + id;' +
+    '\ntry { localStorage.setItem("llm-guide-theme", "dark"); } catch (e) {}';
+
+  const shellClean = `<!doctype html>
+<html lang="en"><head>
+<meta name="viewport" content="width=device-width">
+<title>Fixture shell</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg%3E">
+<link rel="stylesheet" href="css/site.css">
+</head><body>
+<a href="#scene">Skip to the scene</a>
+<aside><ol data-scene-list></ol>
+<button type="button" data-theme-toggle>Dark</button></aside>
+<header><button type="button" data-theme-toggle>Dark</button>
+<button type="button" data-open-index>Index</button></header>
+<main id="scene" tabindex="-1">
+<div data-scene-root></div>
+<a href="guide.html">Current guide</a>
+<nav><a data-pager-prev href="#big-picture"></a><span data-pager-current>01 / 13</span><a data-pager-next href="#tokens"></a></nav>
+</main>
+<dialog id="index-dialog" aria-labelledby="index-title"><h2 id="index-title">Scenes</h2><ol data-index-list></ol></dialog>
+<script src="js/lib.js"></script>
+<script src="js/site.js"></script>
+</body></html>`;
+
+  const guideClean = (() => {
+    const sections = Array.from({ length: 13 }, (_, i) => {
+      const n = i + 1;
+      const demo = n === 1 ? '<div data-demo="foo"></div>' : "";
+      return `<section class="chapter" id="c${n}"><h2 id="c${n}-title">C${n}</h2>${demo}</section>`;
+    }).join("\n");
+    return `<!doctype html>
+<html lang="en"><head>
+<meta name="viewport" content="width=device-width">
+<title>Fixture guide</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg%3E">
+<link rel="stylesheet" href="css/styles.css">
+<link rel="stylesheet" href="css/demos/foo.css">
+</head><body>
+${sections}
+<script src="js/lib.js"></script>
+<script src="js/demos/foo.js"></script>
+<script src="js/app.js"></script>
+</body></html>`;
+  })();
+
+  function siteCtx(over = {}) {
+    const texts = {
+      "index.html": over.shell || shellClean,
+      "guide.html": guideClean,
+      "js/site.js": over.siteJs || siteJsClean,
+      "js/lib.js": "",
+      "js/app.js": "",
+      "css/styles.css": "",
+      "css/site.css": "",
+      "css/demos/foo.css": "",
+      "js/demos/foo.js": demoJs
+    };
+    if (over.sceneJsText !== undefined) texts["js/scenes/tokens.js"] = over.sceneJsText;
+    if (over.sceneCssText !== undefined) texts["css/scenes/tokens.css"] = over.sceneCssText;
+
+    const files = new Set(Object.keys(texts));
+    if (over.guide === false) files.delete("guide.html");
+    for (const p of over.extraFiles || []) files.add(p);
+
+    return {
+      exists: (p) => files.has(p),
+      read: (p) => texts[p] || "",
+      list: (dir) => (dir === "js/scenes" ? [...(over.sceneFiles || [])] : [])
+    };
+  }
+
+  const dupRouteJs = siteJsClean.replace(
+    '{ id: "tokens", no: "00", name: "Scene" }',
+    '{ id: "tokens", no: "00", name: "Scene" },\n  { id: "tokens", no: "02", name: "Again" }'
+  );
+
+  const siteCases = [
+    { name: "shell clean fixture passes", ctx: siteCtx(), want: null },
+    { name: "missing guide", ctx: siteCtx({ guide: false }), want: "guide.html: missing" },
+    { name: "duplicate route", ctx: siteCtx({ siteJs: dupRouteJs }), want: "duplicate route" },
+    {
+      name: "scene module missing its CSS",
+      ctx: siteCtx({
+        sceneFiles: ["tokens.js"],
+        sceneJsText: "window.LLMGuide.scenes.tokens = function (root) {};"
+      }),
+      want: "css/scenes/tokens.css does not exist"
+    },
+    {
+      name: "scene module does not register",
+      ctx: siteCtx({
+        sceneFiles: ["tokens.js"],
+        sceneJsText: "/* registers nothing */",
+        sceneCssText: '[data-scene="tokens"] .x { color: red; }'
+      }),
+      want: "does not register"
+    },
+    {
+      name: "missing route",
+      ctx: siteCtx({ siteJs: siteJsClean.replace('{ id: "safety", no: "00", name: "Scene" }', "") }),
+      want: "missing route"
+    },
+    {
+      name: "shell renders a page-level h1",
+      ctx: siteCtx({
+        shell: shellClean.replace(
+          "<div data-scene-root></div>",
+          "<h1>Shell heading</h1><div data-scene-root></div>"
+        )
+      }),
+      want: "page-level <h1>"
+    },
+    {
+      name: "scene module builds no h1",
+      ctx: siteCtx({
+        sceneFiles: ["tokens.js"],
+        sceneJsText: "window.LLMGuide.scenes.tokens = function (root) {};",
+        sceneCssText: '[data-scene="tokens"] .x { color: red; }'
+      }),
+      want: "does not build an <h1>"
+    },
+    {
+      name: "unknown scene file",
+      ctx: siteCtx({
+        sceneFiles: ["nope.js"],
+        extraFiles: ["css/scenes/nope.css"]
+      }),
+      want: "unknown scene"
+    }
+  ];
+
+  for (const c of siteCases) {
+    const errors = checkSite(c.ctx);
+    const hit = c.want === null ? errors.length === 0 : errors.some((e) => e.includes(c.want));
+    console.log(`self-test: ${c.name} -> ${hit ? "PASS" : "FAIL"}`);
+    if (!hit) {
+      ok = false;
+      if (errors.length) console.log("  errors: " + errors.join(" | "));
+    }
+  }
+
   console.log(ok ? "RESULT PASS" : "RESULT FAIL");
   process.exit(ok ? 0 : 1);
 }
@@ -280,13 +656,7 @@ function main() {
   if (tests.stderr) process.stderr.write(tests.stderr);
   if (tests.status !== 0) problems.push("tests: unit tests failed");
 
-  const htmlPath = join(ROOT, "index.html");
-  if (!existsSync(htmlPath)) {
-    problems.push("index.html: missing");
-  } else {
-    const errors = checkHtml(readFileSync(htmlPath, "utf8"), fsContext(ROOT), { minChapters: 13 });
-    problems.push(...errors);
-  }
+  problems.push(...checkSite(fsContext(ROOT)));
 
   const privacy = privacyScan(ROOT);
   problems.push(...privacy);
