@@ -70,7 +70,7 @@
         '<div class="tokens-pieces" data-tokens role="group" aria-label="Your text as tokens"></div>' +
 
         '<div class="tokens-inspector" data-inspector aria-hidden="true">' +
-          '<span class="tokens-inspector-prompt">Hover or focus a piece to inspect its ID.</span>' +
+          '<span class="tokens-inspector-prompt">Hover or focus a piece to inspect its ID. Press Enter to pin it.</span>' +
         "</div>" +
 
         '<p class="tokens-sr-only" data-status role="status" aria-live="polite"></p>' +
@@ -102,7 +102,7 @@
           '<div class="tokens-presets" role="group" aria-label="Example sentences" data-presets>' +
             '<span class="tokens-presets-label">Try</span>' +
           "</div>" +
-          '<button class="tokens-fineprint-btn" type="button" data-open-fineprint>' +
+          '<button class="tokens-fineprint-btn" type="button" aria-haspopup="dialog" data-open-fineprint>' +
             'The fine print <span class="tokens-btn-mark" aria-hidden="true">+</span>' +
           "</button>" +
         "</div>" +
@@ -208,6 +208,9 @@
     var openButton = root.querySelector("[data-open-fineprint]");
     var closeButton = root.querySelector("[data-close-fineprint]");
     var finePrintOpener = null;
+    /* True only on the no-showModal path, where Escape would otherwise do
+       nothing; a real modal dialog handles Escape itself. */
+    var fallbackOpen = false;
 
     function returnFocus() {
       if (finePrintOpener && document.contains(finePrintOpener)) {
@@ -219,8 +222,10 @@
       if (!dialog || dialog.open) return;
       finePrintOpener = opener || document.activeElement;
       if (typeof dialog.showModal === "function") {
+        fallbackOpen = false;
         dialog.showModal();
       } else {
+        fallbackOpen = true;
         dialog.setAttribute("open", "");
       }
       if (closeButton) closeButton.focus();
@@ -228,6 +233,7 @@
 
     function closeFinePrint() {
       if (!dialog) return;
+      fallbackOpen = false;
       if (typeof dialog.close === "function" && dialog.open) {
         dialog.close();
       } else if (dialog.open || dialog.hasAttribute("open")) {
@@ -242,6 +248,13 @@
       dialog.addEventListener("close", returnFocus);
       dialog.addEventListener("click", function (event) {
         if (event.target === dialog) closeFinePrint();
+      });
+      dialog.addEventListener("keydown", function (event) {
+        if (!fallbackOpen) return;
+        if (event.key === "Escape" || event.key === "Esc") {
+          event.preventDefault();
+          closeFinePrint();
+        }
       });
     }
     if (openButton) {
@@ -286,6 +299,9 @@
     }
 
     var current = [];
+    /* Index pinned via Enter/Space/click, or -1. While pinned, hover and
+       focus inspection leave the inspector on the pinned piece. */
+    var pinnedIndex = -1;
     var freshTimer = null;
     var announceTimer = null;
     var lastRootWidth = -1;
@@ -333,6 +349,21 @@
       return Array.from(str).length;
     }
 
+    /* The inspector's note, shared verbatim with each chip's accessible
+       name: the visible inspector is aria-hidden, so this text must also
+       reach screen-reader users through the chip itself. */
+    function inspectorNote(token) {
+      if (token.id >= 1000) {
+        var cp = token.text.codePointAt(0);
+        var hex = cp.toString(16).toUpperCase();
+        while (hex.length < 4) hex = "0" + hex;
+        return "fallback character / U+" + hex + " / not in the toy vocabulary";
+      }
+      return "from the toy vocabulary / " +
+        countCodePoints(token.text) +
+        (countCodePoints(token.text) === 1 ? " character" : " characters");
+    }
+
     function formatCpt(chars, tokens) {
       if (!tokens) return "\u2014";
       return (chars / tokens).toFixed(2);
@@ -350,7 +381,7 @@
       inspector.replaceChildren();
       var prompt = document.createElement("span");
       prompt.className = "tokens-inspector-prompt";
-      prompt.textContent = "Hover or focus a piece to inspect its ID.";
+      prompt.textContent = "Hover or focus a piece to inspect its ID. Press Enter to pin it.";
       inspector.appendChild(prompt);
     }
 
@@ -362,18 +393,28 @@
       }, 420);
     }
 
+    /* Immediate variant for direct activation (pinning a piece), so the
+       user hears the result of their keypress without the typing delay. */
+    function announceNow(text) {
+      if (!status) return;
+      window.clearTimeout(announceTimer);
+      status.textContent = text;
+    }
+
     function makeChip(token, index) {
       var chip = document.createElement("button");
       chip.type = "button";
       chip.className = "token-chip";
       chip.setAttribute("data-index", String(index));
       chip.tabIndex = index === 0 ? 0 : -1;
+      chip.setAttribute("aria-pressed", "false");
 
       var shown = pieceDisplay(token.text);
       chip.setAttribute(
         "aria-label",
         "Piece " + (index + 1) + ": " + shown + "#" + token.id +
-          ". Token " + spoken(token.text) + ", id " + token.id + "."
+          ". Token " + spoken(token.text) + ", id " + token.id + ". " +
+          inspectorNote(token) + "."
       );
 
       var text = document.createElement("span");
@@ -406,6 +447,7 @@
       }
 
       current = tokens;
+      pinnedIndex = -1;
       removeFresh();
       resetInspector();
       tokensBox.replaceChildren();
@@ -438,16 +480,21 @@
       tokensBox.setAttribute(
         "aria-label",
         tokens.length
-          ? "Your text as " + tokens.length + (tokens.length === 1 ? " token" : " tokens") + ". Use arrow keys to inspect."
+          ? "Your text as " + tokens.length + (tokens.length === 1 ? " token" : " tokens") + ". Use arrow keys to inspect. Press Enter on a piece to pin its details."
           : "No text to tokenize yet."
       );
 
-      announce(
-        text.length
-          ? chars + (chars === 1 ? " character" : " characters") + ", " +
-            tokens.length + (tokens.length === 1 ? " token" : " tokens") + "."
-          : "No text yet."
-      );
+      /* The boot render passes silent: announcing the initial counts 420ms
+         after load talks over the page for no user action. Typing and
+         preset renders still announce. */
+      if (!opts.silent) {
+        announce(
+          text.length
+            ? chars + (chars === 1 ? " character" : " characters") + ", " +
+              tokens.length + (tokens.length === 1 ? " token" : " tokens") + "."
+            : "No text yet."
+        );
+      }
 
       if (opts.animate && tokens.length) {
         /* Force a style flush so the same class can restart the animation. */
@@ -464,6 +511,8 @@
     function inspect(index) {
       var token = current[index];
       if (!token) return;
+      /* A pinned piece owns the inspector until it is unpinned. */
+      if (pinnedIndex !== -1 && index !== pinnedIndex) return;
 
       var chips = tokensBox.querySelectorAll(".token-chip");
       Array.prototype.forEach.call(chips, function (chip, i) {
@@ -487,22 +536,36 @@
 
       var note = document.createElement("span");
       note.className = "tokens-inspector-note";
-
-      if (token.id >= 1000) {
-        var cp = token.text.codePointAt(0);
-        var hex = cp.toString(16).toUpperCase();
-        while (hex.length < 4) hex = "0" + hex;
-        note.textContent = "fallback character / U+" + hex + " / not in the toy vocabulary";
-      } else {
-        note.textContent = "from the toy vocabulary / " +
-          countCodePoints(token.text) +
-          (countCodePoints(token.text) === 1 ? " character" : " characters");
-      }
+      note.textContent = inspectorNote(token);
 
       inspector.appendChild(id);
       inspector.appendChild(piece);
       inspector.appendChild(sep);
       inspector.appendChild(note);
+    }
+
+    /* Enter/Space (and click) on a chip pins that piece in the inspector,
+       so activation does something real; pressing again unpins it and the
+       inspector goes back to following hover/focus. */
+    function togglePin(index) {
+      var token = current[index];
+      if (!token) return;
+
+      var chips = tokensBox.querySelectorAll(".token-chip");
+      var pinning = pinnedIndex !== index;
+      pinnedIndex = pinning ? index : -1;
+
+      Array.prototype.forEach.call(chips, function (chip, i) {
+        chip.setAttribute("aria-pressed", pinning && i === index ? "true" : "false");
+        chip.classList.toggle("is-pinned", pinning && i === index);
+      });
+
+      inspect(index);
+      announceNow(
+        (pinning ? "Pinned piece " : "Unpinned piece ") + (index + 1) +
+          ": " + spoken(token.text) + ", id " + token.id + ". " +
+          inspectorNote(token) + "."
+      );
     }
 
     function chipFromEvent(event) {
@@ -522,6 +585,12 @@
       var chip = chipFromEvent(event);
       if (!chip) return;
       inspect(Number(chip.getAttribute("data-index")));
+    });
+
+    tokensBox.addEventListener("click", function (event) {
+      var chip = chipFromEvent(event);
+      if (!chip) return;
+      togglePin(Number(chip.getAttribute("data-index")));
     });
 
     tokensBox.addEventListener("keydown", function (event) {
@@ -585,7 +654,7 @@
      * ------------------------------------------------------------------ */
 
     resizeInput(true);
-    render({ animate: true });
+    render({ animate: true, silent: true });
     if (typeof window.requestAnimationFrame === "function") {
       window.requestAnimationFrame(function () {
         resizeInput(true);
