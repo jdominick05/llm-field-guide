@@ -300,16 +300,20 @@
         btn.className = "bp-candidate" + (i === 0 ? " bp-candidate--top" : "");
         btn.tabIndex = i === 0 ? 0 : -1;
         btn.style.setProperty("--i", String(i));
+        var rankText = "0" + (i + 1);
+        /* The name opens with the exact visible rank-token-percentage run
+           (WCAG 2.5.3 label-in-name), then says what activating it does. */
         btn.setAttribute(
           "aria-label",
-          "Append " + spoken(entry.token) + ", " + pct(entry.p) +
+          "Candidate " + rankText + " " + entry.token + " " + pct(entry.p) +
+            ": append " + spoken(entry.token) + ", " + pct(entry.p) +
             " chance" + (i === 0 ? ", the most likely next token" : "") + "."
         );
 
         var rank = document.createElement("span");
         rank.className = "bp-cand-rank";
         rank.setAttribute("aria-hidden", "true");
-        rank.textContent = "0" + (i + 1);
+        rank.textContent = rankText;
 
         var label = document.createElement("span");
         label.className = "bp-cand-token";
@@ -327,9 +331,13 @@
         value.className = "bp-cand-pct";
         value.textContent = pct(entry.p);
 
+        /* Space text nodes keep the visible rank-token-percentage run
+           intact as one string; as grid items they render nothing. */
         btn.appendChild(rank);
+        btn.appendChild(document.createTextNode(" "));
         btn.appendChild(label);
         btn.appendChild(track);
+        btn.appendChild(document.createTextNode(" "));
         btn.appendChild(value);
         candidatesEl.appendChild(btn);
       });
@@ -466,7 +474,7 @@
             'Close <span aria-hidden="true">&times;</span>' +
           '</button>' +
         '</div>' +
-        '<div class="bp-sheet-scroll">' +
+        '<div class="bp-sheet-scroll" tabindex="0">' +
           '<h2 id="' + ids.dialogTitle + '">One simple trick, at scale.</h2>' +
           '<p class="bp-sheet-lede">The scene above is a toy. Here is the real mechanism, ' +
             'condensed from chapter 01 of the current guide.</p>' +
