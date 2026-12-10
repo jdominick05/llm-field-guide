@@ -86,6 +86,7 @@ export function checkHtml(html, ctx, opts = {}) {
   if (!/<html[^>]+lang="/.test(html)) errors.push("missing <html lang>");
   if (!/name="viewport"/.test(html)) errors.push("missing viewport meta");
   if (!/<title>[^<]+<\/title>/.test(html)) errors.push("missing <title>");
+  if (!/<link[^>]*\brel="icon"/.test(html)) errors.push("missing favicon link");
   if (!html.includes('href="css/styles.css"')) errors.push("missing css/styles.css link");
   if (!html.includes('src="js/lib.js"')) errors.push("missing js/lib.js script");
   if (!html.includes('src="js/app.js"')) errors.push("missing js/app.js script");
@@ -178,6 +179,7 @@ function selfTest() {
 <html lang="en"><head>
 <meta name="viewport" content="width=device-width">
 <title>Fixture</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg%3E">
 <link rel="stylesheet" href="css/styles.css">
 <link rel="stylesheet" href="css/demos/foo.css">
 </head><body>
@@ -214,6 +216,11 @@ function selfTest() {
       name: "demo css not linked",
       html: clean.replace('<link rel="stylesheet" href="css/demos/foo.css">', ""),
       want: "css not linked"
+    },
+    {
+      name: "missing favicon link",
+      html: clean.replace('<link rel="icon" href="data:image/svg+xml,%3Csvg%3E">', ""),
+      want: "missing favicon"
     },
     {
       name: "demo does not register",
