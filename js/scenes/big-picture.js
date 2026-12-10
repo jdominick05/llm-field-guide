@@ -415,7 +415,6 @@
      * ---------------------------------------------------------------- */
 
     function returnFocus() {
-      document.body.classList.remove("is-locked");
       if (lastTrigger && lastTrigger.isConnected) lastTrigger.focus();
     }
 
@@ -428,7 +427,8 @@
       } else if (dialog) {
         dialog.setAttribute("open", "");
       }
-      document.body.classList.add("is-locked");
+      /* No body scroll-lock here: the shell owns page chrome, and the
+         native modal dialog already makes the background inert. */
     }
 
     function closeDialog() {
