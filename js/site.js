@@ -69,8 +69,13 @@
     "tokens",
     "embeddings",
     "attention",
+    "transformer",
+    "training",
+    "posttraining",
     "inference",
     "context",
+    "using",
+    "limits",
     "efficiency"
   ];
   var availableScenes = {};
