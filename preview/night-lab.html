@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tokens - a night-lab prototype - The LLM Field Guide</title>
+  <meta name="description" content="A visual-first prototype for The LLM Field Guide: type anything and watch it become tokens.">
+  <meta name="robots" content="noindex">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#07090a">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%2307090a'/%3E%3Crect x='14' y='14' width='36' height='36' fill='none' stroke='%23ffb35c' stroke-width='2'/%3E%3Crect x='28' y='28' width='8' height='8' fill='%23ffb35c'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="night-lab.css">
+</head>
+<body>
+<a class="skip-link" href="#scene">Skip to the scene</a>
+
+<div class="atmosphere" aria-hidden="true">
+  <div class="grid"></div>
+  <div class="glow"></div>
+</div>
+
+<header class="rail">
+  <a class="brand" href="../index.html" aria-label="The LLM Field Guide, current guide">
+    <span class="brand-mark" aria-hidden="true">LLM</span>
+    <span class="brand-name">Field Guide</span>
+  </a>
+
+  <div class="rail-center" aria-hidden="true">
+    <span class="rail-no">02</span>
+    <span class="rail-slash">/</span>
+    <span class="rail-total">13</span>
+    <span class="rail-scene">Tokens</span>
+  </div>
+
+  <div class="rail-actions">
+    <button class="rail-btn" type="button" data-open-index>Index</button>
+  </div>
+
+  <div class="rail-progress" aria-hidden="true"><span></span></div>
+</header>
+
+<main class="scene" id="scene" tabindex="-1" data-scene>
+  <div class="watermark" aria-hidden="true">02</div>
+
+  <div class="scene-main">
+    <header class="intro">
+      <p class="kicker"><span class="kicker-tick" aria-hidden="true"></span> Chapter 02 / The anatomy</p>
+      <h1>Nothing here<br><span>is a word.</span></h1>
+      <p class="lede">
+        A model never reads your sentence. It reads pieces from a fixed vocabulary,
+        each with an ID. Type, and watch the seams appear.
+      </p>
+      <p class="side-note">
+        <span class="side-note-mark" aria-hidden="true">&middot;</span>
+        The middle dot is a space. It sticks to the piece that follows it.
+      </p>
+    </header>
+
+    <section class="lab" aria-labelledby="lab-title">
+      <div class="lab-bar">
+        <span id="lab-title">You type</span>
+        <span class="lab-tag"><span class="live-dot" aria-hidden="true"></span> Live toy tokenizer</span>
+      </div>
+
+      <label class="sr-only" for="text-input">Text to turn into tokens</label>
+      <textarea
+        class="text-input"
+        id="text-input"
+        rows="2"
+        maxlength="280"
+        spellcheck="false"
+        autocapitalize="off"
+        autocomplete="off"
+        aria-describedby="input-hint">The model learns patterns from text and predicts the next token.</textarea>
+      <p class="sr-only" id="input-hint">The middle dot in a piece means a space. Each piece shows its vocabulary ID below it.</p>
+
+      <div class="readout" aria-hidden="true">
+        <span>The model sees</span>
+        <span class="readout-rule"></span>
+        <span class="readout-count" data-token-readout>17 pieces</span>
+      </div>
+
+      <div class="tokens" data-tokens role="group" aria-label="Your text as tokens"></div>
+
+      <div class="inspector" data-inspector aria-hidden="true">
+        <span class="inspector-prompt">Hover or focus a piece to inspect its ID.</span>
+      </div>
+
+      <dl class="stats">
+        <div class="stat">
+          <dt class="stat-label">Characters</dt>
+          <dd class="stat-num" data-stat="chars">0</dd>
+        </div>
+        <div class="stat stat--signal">
+          <dt class="stat-label">Tokens</dt>
+          <dd class="stat-num" data-stat="tokens">0</dd>
+        </div>
+        <div class="stat">
+          <dt class="stat-label">Chars / token</dt>
+          <dd class="stat-num" data-stat="cpt">&mdash;</dd>
+        </div>
+        <div class="stat">
+          <dt class="stat-label">Words, for scale</dt>
+          <dd class="stat-num" data-stat="words">0</dd>
+        </div>
+      </dl>
+
+      <p class="sr-only" data-status role="status" aria-live="polite"></p>
+    </section>
+  </div>
+
+  <footer class="scene-foot">
+    <div class="foot-row">
+      <div class="presets" role="group" aria-label="Example sentences">
+        <span class="presets-label">Try</span>
+        <button class="preset" type="button" data-example="strawberry">strawberry</button>
+        <button class="preset" type="button" data-example="unbelievable tokenization">unbelievable tokenization</button>
+        <button class="preset" type="button" data-example="日本語のテキスト" title="日本語のテキスト">Japanese</button>
+        <button class="preset" type="button" data-example="🤖🚀✨">emoji</button>
+        <button class="preset preset--muted" type="button" data-example="">clear</button>
+      </div>
+
+      <button class="deeper" type="button" data-open-deep>
+        The fine print
+        <span class="deeper-mark" aria-hidden="true">+</span>
+      </button>
+    </div>
+
+    <nav class="scene-nav" aria-label="Scene navigation">
+      <a class="scene-nav-link" href="../index.html#big-picture">
+        <span class="scene-nav-arrow" aria-hidden="true">&larr;</span>
+        <span class="scene-nav-no">01</span>
+        <span class="scene-nav-title">The big picture</span>
+      </a>
+      <span class="scene-nav-current">02 / 13</span>
+      <a class="scene-nav-link scene-nav-link--next" href="../index.html#embeddings">
+        <span class="scene-nav-no">03</span>
+        <span class="scene-nav-title">Embeddings</span>
+        <span class="scene-nav-arrow" aria-hidden="true">&rarr;</span>
+      </a>
+    </nav>
+  </footer>
+</main>
+
+<dialog class="sheet sheet--deep" id="deep-dialog" aria-labelledby="deep-title">
+  <div class="sheet-head">
+    <p class="sheet-kicker">Scene 02 / The fine print</p>
+    <button class="sheet-close" type="button" data-close aria-label="Close the fine print">
+      Close <span aria-hidden="true">&times;</span>
+    </button>
+  </div>
+
+  <div class="sheet-scroll">
+    <h2 id="deep-title">How tokenization really works.</h2>
+    <p class="sheet-lede">
+      The scene is a toy. Here is the real mechanism, and the places this page cuts corners.
+    </p>
+
+    <section class="deep-section">
+      <h3><span>01</span> Byte-pair encoding, briefly</h3>
+      <p>
+        Most modern models use <strong>byte-level BPE</strong>. Start with raw bytes.
+        Count which adjacent pair appears most often across a training corpus, merge it
+        into a new symbol, and repeat tens of thousands of times. Frequent sequences
+        collapse into one token; rare ones stay split. Vocabularies usually hold
+        somewhere between 32k and 200k tokens. Each token gets an integer ID, and the
+        model only ever sees those IDs.
+      </p>
+    </section>
+
+    <section class="deep-section">
+      <h3><span>02</span> Why spelling is hard</h3>
+      <p>
+        If &ldquo;strawberry&rdquo; arrives as a few chunks, the model never receives its
+        individual letters. Counting the r&rsquo;s becomes a question about the contents
+        of chunks, not a string scan. The IDs are arbitrary too: 464 might be
+        &ldquo;the&rdquo; and 465 might be &ldquo;banana&rdquo;. The meaningful structure arrives
+        later, when each ID becomes a vector.
+      </p>
+    </section>
+
+    <section class="deep-section">
+      <h3><span>03</span> Not all text is equal</h3>
+      <p>
+        English prose, source code and non-Latin scripts can need very different token
+        counts for the same meaning. That changes price, speed, and how much fits in
+        the context window. <strong>Special tokens</strong> also mark structure rather
+        than text: beginning or end of sequence, or roles like user and assistant.
+      </p>
+    </section>
+
+    <section class="deep-section">
+      <h3><span>04</span> What this page simplifies</h3>
+      <p>
+        The vocabulary here is a hand-built toy of <span data-vocab-count>104</span> pieces.
+        It matches the longest piece first; it does not learn BPE merges. Anything
+        outside the list falls back to a single character with an ID of 1000 plus its
+        code point. So the seams look plausible, but a real model will split the same
+        text differently &mdash; and real tokenizers often split an emoji into more than
+        one token. Capitalisation matters too: in this toy, &ldquo;The&rdquo; and
+        &ldquo; the&rdquo; are different pieces. One quirk: the toy only stores common
+        words in their space-prefixed form, so the first word of a sentence shatters
+        more than it would in a real tokenizer. That is a property of the toy, not of
+        tokenization in general.
+      </p>
+    </section>
+
+    <p class="deep-key">
+      <span class="deep-key-label">Key idea</span>
+      A model&rsquo;s entire universe is its vocabulary of tokens. &ldquo;Understanding
+      text&rdquo; means being very good at modelling sequences of these IDs.
+    </p>
+
+    <p class="deep-more">
+      <a href="../index.html#tokens">Read the full Tokens chapter in the current guide <span aria-hidden="true">&rarr;</span></a>
+      <span class="deep-footnote">Counts on this page come from the toy vocabulary, not any real model.</span>
+    </p>
+  </div>
+</dialog>
+
+<dialog class="sheet sheet--index" id="index-dialog" aria-labelledby="index-title">
+  <div class="index-inner">
+    <div class="index-head">
+      <p class="sheet-kicker">The LLM Field Guide / Prototype</p>
+      <button class="sheet-close" type="button" data-close aria-label="Close the index">
+        Close <span aria-hidden="true">&times;</span>
+      </button>
+    </div>
+
+    <h2 id="index-title">Scenes</h2>
+    <p class="index-note">
+      Scene 02 is the rebuilt prototype. The other scenes still open in the current guide.
+    </p>
+
+    <ol class="index-list">
+      <li><a href="../index.html#big-picture"><span class="index-no">01</span><span class="index-name">The big picture</span></a></li>
+      <li class="is-current" aria-current="page"><span class="index-no">02</span><span class="index-name">Tokens</span><span class="index-here">You are here</span></li>
+      <li><a href="../index.html#embeddings"><span class="index-no">03</span><span class="index-name">Embeddings</span></a></li>
+      <li><a href="../index.html#attention"><span class="index-no">04</span><span class="index-name">Attention</span></a></li>
+      <li><a href="../index.html#transformer"><span class="index-no">05</span><span class="index-name">The transformer block</span></a></li>
+      <li><a href="../index.html#training"><span class="index-no">06</span><span class="index-name">How models learn</span></a></li>
+      <li><a href="../index.html#posttraining"><span class="index-no">07</span><span class="index-name">From base model to assistant</span></a></li>
+      <li><a href="../index.html#inference"><span class="index-no">08</span><span class="index-name">Inference and sampling</span></a></li>
+      <li><a href="../index.html#context"><span class="index-no">09</span><span class="index-name">Context and memory</span></a></li>
+      <li><a href="../index.html#using"><span class="index-no">10</span><span class="index-name">Using LLMs well</span></a></li>
+      <li><a href="../index.html#limits"><span class="index-no">11</span><span class="index-name">Where they fail</span></a></li>
+      <li><a href="../index.html#efficiency"><span class="index-no">12</span><span class="index-name">Speed and efficiency</span></a></li>
+      <li><a href="../index.html#safety"><span class="index-no">13</span><span class="index-name">Safety and alignment</span></a></li>
+    </ol>
+
+    <div class="index-foot">
+      <a href="../index.html">Open the current field guide <span aria-hidden="true">&rarr;</span></a>
+      <span>Static / offline / no dependencies</span>
+    </div>
+  </div>
+</dialog>
+
+<script src="../js/lib.js"></script>
+<script src="night-lab.js"></script>
+</body>
+</html>
