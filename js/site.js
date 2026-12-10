@@ -237,7 +237,7 @@
   var pagerNext = document.querySelector("[data-pager-next]");
   var pagerCurrent = document.querySelector("[data-pager-current]");
 
-  function setPagerLink(link, route, dir) {
+  function setPagerLink(link, route) {
     if (!link) return;
     if (!route) {
       link.hidden = true;
@@ -249,15 +249,15 @@
     var name = link.querySelector(".pager-name");
     if (no) no.textContent = "[" + route.no + "]";
     if (name) name.textContent = route.name;
-    link.setAttribute(
-      "aria-label",
-      (dir === "prev" ? "Previous scene: " : "Next scene: ") + route.name
-    );
+    /* No aria-label: the accessible name is the visible "[no] Name"
+       text (the arrows are aria-hidden), so the name can never drift
+       from what sighted users see. The <nav> carries the context. */
+    link.removeAttribute("aria-label");
   }
 
   function syncPager(route, index) {
-    setPagerLink(pagerPrev, ROUTES[index - 1] || null, "prev");
-    setPagerLink(pagerNext, ROUTES[index + 1] || null, "next");
+    setPagerLink(pagerPrev, ROUTES[index - 1] || null);
+    setPagerLink(pagerNext, ROUTES[index + 1] || null);
     if (pagerCurrent) {
       pagerCurrent.textContent = route.no + " / " + ROUTES.length;
     }
@@ -350,8 +350,8 @@
     var text = document.createElement("p");
     text.className = "fallback-text";
     text.textContent =
-      "The interactive " + route.name + " scene has not landed yet. " +
-      "The full chapter, with its diagrams and demos, is in the current guide.";
+      "This interactive scene has not landed yet. " +
+      "The complete chapter, with its diagrams and demos, is in the current guide.";
 
     var link = document.createElement("a");
     link.className = "btn fallback-link";
