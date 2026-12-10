@@ -1,0 +1,787 @@
+/* Scene 11 - Where they fail: spot the unsupported claim.
+   Scoped under [data-scene="limits"]. Uses the shared shell tokens with
+   fallbacks so the scene also works in the standalone harness.
+   Verdict colours always pair with text (badge + words), never colour alone:
+   blue = supported, warm red = contradicted, amber = absent from source. */
+
+[data-scene="limits"] {
+  --lim-ink: var(--ink, #161616);
+  --lim-muted: var(--muted, #6b6b6b);
+  --lim-line: var(--line, #e0e0e0);
+  --lim-blue: var(--blue, #3b5cf6);
+  --lim-panel: var(--panel, #161616);
+  --lim-panel-ink: var(--panel-ink, #fafafa);
+  --lim-panel-muted: var(--panel-muted, #8f8f8f);
+  --lim-panel-line: var(--panel-line, #2e2e2e);
+  --lim-panel-blue: var(--panel-blue, #6b8fff);
+  --lim-ok: #6b8fff;
+  --lim-bad: #ff8a75;
+  --lim-maybe: #e8b93e;
+  --lim-ease: var(--ease, cubic-bezier(0.2, 0.7, 0.2, 1));
+  --lim-sans: var(--font-sans, Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif);
+  --lim-mono: var(--font-mono, ui-monospace, "SF Mono", "Cascadia Code", "Roboto Mono", Menlo, Consolas, "Liberation Mono", "DejaVu Sans Mono", monospace);
+}
+
+[data-scene="limits"] *,
+[data-scene="limits"] *::before,
+[data-scene="limits"] *::after {
+  box-sizing: border-box;
+}
+
+[data-scene="limits"] :focus-visible {
+  outline: 2px solid var(--lim-blue);
+  outline-offset: 2px;
+}
+
+[data-scene="limits"] button {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: inherit;
+  cursor: pointer;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+[data-scene="limits"] .lim-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Fallback if js/lib.js did not load (scene still renders without it) */
+[data-scene="limits"] .lim-fallback {
+  padding: 24px 0;
+  color: var(--lim-ink);
+  font-family: var(--lim-sans);
+}
+
+[data-scene="limits"] .lim-fallback h1 {
+  font-family: var(--lim-mono);
+  font-weight: 400;
+  letter-spacing: -0.03em;
+}
+
+[data-scene="limits"] .lim-fallback a { color: var(--lim-blue); }
+
+/* Hero --------------------------------------------------------------- */
+
+[data-scene="limits"] .lim-hero {
+  margin-bottom: 30px;
+}
+
+[data-scene="limits"] .lim-eyebrow {
+  margin: 0 0 14px;
+  color: var(--lim-muted);
+  font-family: var(--lim-mono);
+  font-size: 12px;
+  letter-spacing: 0.06em;
+}
+
+[data-scene="limits"] .lim-title {
+  max-width: 24ch;
+  margin: 0 0 16px;
+  color: var(--lim-ink);
+  font-family: var(--lim-mono);
+  font-size: clamp(2rem, 4.2vw, 3.4rem);
+  font-weight: 400;
+  line-height: 1.08;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+
+[data-scene="limits"] .lim-lede {
+  max-width: 62ch;
+  margin: 0;
+  color: var(--lim-muted);
+  font-size: 17px;
+  line-height: 1.5;
+}
+
+/* Lab panel ---------------------------------------------------------- */
+
+[data-scene="limits"] .lim-lab {
+  padding: 24px 30px 22px;
+  border: 1px solid var(--lim-panel-line);
+  background: var(--lim-panel);
+  color: var(--lim-panel-ink);
+}
+
+[data-scene="limits"] .lim-lab :focus-visible {
+  outline-color: var(--lim-panel-blue);
+}
+
+[data-scene="limits"] .lim-lab-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+  color: var(--lim-panel-muted);
+  font-family: var(--lim-mono);
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+[data-scene="limits"] .lim-lab-tag {
+  white-space: nowrap;
+}
+
+[data-scene="limits"] .lim-instructions {
+  max-width: 68ch;
+  margin: 0 0 22px;
+  color: var(--lim-panel-muted);
+  font-size: 14.5px;
+  line-height: 1.6;
+}
+
+[data-scene="limits"] .lim-instructions strong { color: var(--lim-panel-ink); font-weight: 500; }
+[data-scene="limits"] .lim-instructions em { color: var(--lim-panel-ink); }
+
+/* Source vs answer stage ---------------------------------------------- */
+
+[data-scene="limits"] .lim-stage {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: 20px;
+  align-items: start;
+}
+
+[data-scene="limits"] .lim-source,
+[data-scene="limits"] .lim-answer {
+  min-width: 0;
+  padding: 18px 20px 16px;
+  border: 1px solid var(--lim-panel-line);
+}
+
+[data-scene="limits"] .lim-source {
+  border-style: dashed;
+}
+
+[data-scene="limits"] .lim-pane-title {
+  margin: 0 0 10px;
+  color: var(--lim-panel-blue);
+  font-family: var(--lim-mono);
+  font-size: 12px;
+  font-weight: 400;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+[data-scene="limits"] .lim-pane-sub {
+  color: var(--lim-panel-muted);
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+[data-scene="limits"] .lim-source-kind {
+  margin: 0 0 12px;
+  color: var(--lim-panel-ink);
+  font-family: var(--lim-mono);
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+[data-scene="limits"] .lim-source-list {
+  margin: 0;
+  padding-left: 18px;
+  color: var(--lim-panel-muted);
+  font-size: 14.5px;
+  line-height: 1.65;
+}
+
+[data-scene="limits"] .lim-source-list li + li { margin-top: 8px; }
+
+[data-scene="limits"] .lim-source-note {
+  margin: 14px 0 0;
+  padding-top: 12px;
+  border-top: 1px solid var(--lim-panel-line);
+  color: var(--lim-panel-muted);
+  font-family: var(--lim-mono);
+  font-size: 11.5px;
+  line-height: 1.55;
+}
+
+[data-scene="limits"] .lim-answer-intro {
+  margin: 0 0 6px;
+  color: var(--lim-panel-muted);
+  font-size: 14.5px;
+  line-height: 1.6;
+}
+
+/* Claims --------------------------------------------------------------- */
+
+[data-scene="limits"] .lim-claims {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+[data-scene="limits"] .lim-claim {
+  display: flex;
+  gap: 14px;
+  padding: 16px 0 14px 14px;
+  border-top: 1px solid var(--lim-panel-line);
+  border-left: 3px solid transparent;
+}
+
+[data-scene="limits"] .lim-claim-no {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  margin-top: 1px;
+  border: 1px solid var(--lim-panel-line);
+  color: var(--lim-panel-blue);
+  font-family: var(--lim-mono);
+  font-size: 12px;
+  line-height: 1;
+}
+
+[data-scene="limits"] .lim-claim-main {
+  flex: 1;
+  min-width: 0;
+}
+
+[data-scene="limits"] .lim-claim-text {
+  position: relative;
+  margin: 0 0 10px;
+  color: var(--lim-panel-ink);
+  font-size: 15.5px;
+  line-height: 1.5;
+}
+
+[data-scene="limits"] .lim-claim-mark {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+[data-scene="limits"] .lim-mark {
+  min-height: 36px;
+  padding: 7px 14px;
+  border: 1px solid var(--lim-panel-line);
+  background: transparent;
+  color: var(--lim-panel-muted);
+  font-family: var(--lim-mono);
+  font-size: 12.5px;
+  line-height: 1.3;
+  transition: border-color 150ms var(--lim-ease), color 150ms var(--lim-ease), background 150ms var(--lim-ease);
+}
+
+[data-scene="limits"] .lim-mark:hover:not(:disabled),
+[data-scene="limits"] .lim-mark:focus-visible:not(:disabled) {
+  border-color: var(--lim-panel-blue);
+  color: var(--lim-panel-ink);
+}
+
+[data-scene="limits"] .lim-mark--supported[aria-pressed="true"] {
+  border-color: var(--lim-ok);
+  background: rgba(107, 143, 255, 0.18);
+  color: var(--lim-panel-ink);
+  font-weight: 600;
+}
+
+[data-scene="limits"] .lim-mark--unsupported[aria-pressed="true"] {
+  border-color: var(--lim-bad);
+  background: rgba(255, 138, 117, 0.14);
+  color: var(--lim-panel-ink);
+  font-weight: 600;
+}
+
+[data-scene="limits"] .lim-mark:disabled {
+  cursor: default;
+  opacity: 0.55;
+}
+
+/* Verdicts (revealed) --------------------------------------------------- */
+
+[data-scene="limits"] .lim-claim.is-supported { border-left-color: var(--lim-ok); }
+[data-scene="limits"] .lim-claim.is-contradicted { border-left-color: var(--lim-bad); }
+[data-scene="limits"] .lim-claim.is-absent { border-left-color: var(--lim-maybe); }
+
+[data-scene="limits"] .lim-verdict {
+  margin-top: 12px;
+}
+
+[data-scene="limits"] .lim-verdict-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px 12px;
+  margin: 0 0 6px;
+}
+
+[data-scene="limits"] .lim-badge {
+  display: inline-block;
+  padding: 3px 9px;
+  border: 1px solid currentColor;
+  font-family: var(--lim-mono);
+  font-size: 11.5px;
+  line-height: 1.4;
+  letter-spacing: 0.02em;
+}
+
+[data-scene="limits"] .is-supported .lim-badge { color: var(--lim-ok); }
+[data-scene="limits"] .is-contradicted .lim-badge { color: var(--lim-bad); }
+[data-scene="limits"] .is-absent .lim-badge { color: var(--lim-maybe); }
+
+[data-scene="limits"] .lim-yourmark {
+  color: var(--lim-panel-muted);
+  font-family: var(--lim-mono);
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+[data-scene="limits"] .is-correct .lim-yourmark { color: var(--lim-ok); }
+[data-scene="limits"] .is-wrong .lim-yourmark { color: var(--lim-bad); }
+
+[data-scene="limits"] .lim-why {
+  margin: 0;
+  max-width: 58ch;
+  color: var(--lim-panel-muted);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+/* Actions / results ------------------------------------------------------ */
+
+[data-scene="limits"] .lim-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 20px;
+  margin-top: 20px;
+  padding-top: 18px;
+  border-top: 1px solid var(--lim-panel-line);
+}
+
+[data-scene="limits"] .lim-progress {
+  margin: 0;
+  color: var(--lim-panel-muted);
+  font-family: var(--lim-mono);
+  font-size: 12.5px;
+  line-height: 1.4;
+}
+
+[data-scene="limits"] .lim-action-btns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+[data-scene="limits"] .lim-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 40px;
+  padding: 0 18px;
+  font-family: var(--lim-sans);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.4;
+  transition: background 150ms var(--lim-ease), border-color 150ms var(--lim-ease), color 150ms var(--lim-ease);
+}
+
+[data-scene="limits"] .lim-btn--primary {
+  border: 1px solid var(--lim-panel-blue);
+  background: var(--lim-panel-blue);
+  color: #0c0c0c;
+}
+
+[data-scene="limits"] .lim-btn--primary:hover:not(:disabled),
+[data-scene="limits"] .lim-btn--primary:focus-visible:not(:disabled) {
+  border-color: var(--lim-panel-ink);
+  background: var(--lim-panel-ink);
+  color: #0c0c0c;
+}
+
+[data-scene="limits"] .lim-btn--ghost {
+  border: 1px solid var(--lim-panel-line);
+  background: transparent;
+  color: var(--lim-panel-ink);
+}
+
+[data-scene="limits"] .lim-btn--ghost:hover,
+[data-scene="limits"] .lim-btn--ghost:focus-visible {
+  border-color: var(--lim-panel-blue);
+}
+
+[data-scene="limits"] .lim-btn:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+
+[data-scene="limits"] .lim-results {
+  margin-top: 16px;
+  padding: 16px 18px 14px;
+  border: 1px solid var(--lim-panel-blue);
+}
+
+[data-scene="limits"] .lim-score {
+  margin: 0 0 6px;
+  color: var(--lim-panel-ink);
+  font-family: var(--lim-mono);
+  font-size: 16px;
+  line-height: 1.4;
+}
+
+[data-scene="limits"] .lim-results-note {
+  margin: 0;
+  max-width: 68ch;
+  color: var(--lim-panel-muted);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+[data-scene="limits"] .lim-honest-note {
+  margin: 14px 0 0;
+  color: var(--lim-panel-muted);
+  font-size: 12px;
+  line-height: 1.55;
+}
+
+/* Failure strip ------------------------------------------------------------ */
+
+[data-scene="limits"] .lim-failures {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 20px;
+}
+
+[data-scene="limits"] .lim-failure {
+  padding: 18px 20px 14px;
+  border: 1px solid var(--lim-line);
+  background: var(--bg-raised, #ffffff);
+  color: var(--lim-ink);
+}
+
+[data-scene="limits"] .lim-failure-title {
+  margin: 0 0 8px;
+  color: var(--lim-blue);
+  font-family: var(--lim-mono);
+  font-size: 13px;
+  font-weight: 400;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+[data-scene="limits"] .lim-failure p {
+  margin: 0;
+  color: var(--lim-muted);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+[data-scene="limits"] .lim-failure strong { color: var(--lim-ink); font-weight: 500; }
+
+/* Meta row under the lab ----------------------------------------------------- */
+
+[data-scene="limits"] .lim-meta {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 18px 28px;
+  flex-wrap: wrap;
+  margin-top: 20px;
+}
+
+[data-scene="limits"] .lim-caption {
+  flex: 1 1 300px;
+  max-width: 62ch;
+  margin: 4px 0 0;
+  color: var(--lim-muted);
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+[data-scene="limits"] .lim-btn--fine {
+  flex: none;
+  border: 1px solid var(--button-bg, #161616);
+  background: var(--button-bg, #161616);
+  color: var(--button-ink, #fafafa);
+}
+
+[data-scene="limits"] .lim-btn--fine:hover,
+[data-scene="limits"] .lim-btn--fine:focus-visible {
+  border-color: var(--lim-blue);
+  background: var(--lim-blue);
+  /* --button-ink inverts with the theme: near-white on the light-theme
+     blue, near-black on the dark-theme blue. Plain #fff fails contrast
+     on the dark blue (3.0:1) once focus-visible lights this state. */
+  color: var(--button-ink, #fafafa);
+}
+
+[data-scene="limits"] .lim-btn-mark {
+  font-family: var(--lim-mono);
+  font-size: 15px;
+  line-height: 1;
+}
+
+/* Fine-print dialog ----------------------------------------------------------- */
+
+[data-scene="limits"] .lim-sheet {
+  position: fixed;
+  inset: 0 0 0 auto;
+  display: none;
+  width: min(600px, 100%);
+  max-width: none;
+  height: 100vh;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-left: 1px solid var(--lim-line);
+  overflow: hidden;
+  background: var(--bg-raised, #ffffff);
+  color: var(--lim-ink);
+}
+
+[data-scene="limits"] .lim-sheet[open] {
+  display: flex;
+  flex-direction: column;
+  animation: lim-sheet-in 220ms var(--lim-ease) both;
+}
+
+[data-scene="limits"] .lim-sheet::backdrop {
+  background: rgba(0, 0, 0, 0.42);
+}
+
+@keyframes lim-sheet-in {
+  from { opacity: 0; transform: translateX(16px); }
+  to { opacity: 1; transform: none; }
+}
+
+[data-scene="limits"] .lim-sheet-head {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 18px 24px;
+  border-bottom: 1px solid var(--lim-line);
+}
+
+[data-scene="limits"] .lim-sheet-kicker {
+  margin: 0;
+  color: var(--lim-muted);
+  font-family: var(--lim-mono);
+  font-size: 11px;
+  line-height: 1.4;
+}
+
+[data-scene="limits"] .lim-sheet-close {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  min-height: 34px;
+  padding: 7px 10px;
+  border: 1px solid var(--lim-line);
+  color: var(--lim-ink);
+  font-family: var(--lim-mono);
+  font-size: 12px;
+  line-height: 1.4;
+  transition: border-color 150ms var(--lim-ease), color 150ms var(--lim-ease);
+}
+
+[data-scene="limits"] .lim-sheet-close:hover,
+[data-scene="limits"] .lim-sheet-close:focus-visible {
+  border-color: var(--lim-blue);
+  color: var(--lim-ink);
+}
+
+[data-scene="limits"] .lim-sheet-close span {
+  color: var(--lim-blue);
+  font-size: 14px;
+  line-height: 1;
+}
+
+[data-scene="limits"] .lim-sheet-scroll {
+  flex: 1;
+  padding: 30px 32px 48px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--lim-line) transparent;
+}
+
+[data-scene="limits"] .lim-deep-title {
+  max-width: 22ch;
+  margin: 0 0 14px;
+  color: var(--lim-ink);
+  font-family: var(--lim-mono);
+  font-size: clamp(1.7rem, 2.5vw, 2.1rem);
+  font-weight: 400;
+  line-height: 1.08;
+  letter-spacing: -0.03em;
+}
+
+[data-scene="limits"] .lim-deep-lede {
+  max-width: 48ch;
+  margin: 0 0 28px;
+  color: var(--lim-muted);
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+[data-scene="limits"] .lim-deep-section {
+  padding-top: 22px;
+  border-top: 1px solid var(--lim-line);
+}
+
+[data-scene="limits"] .lim-deep-section + .lim-deep-section { margin-top: 24px; }
+
+[data-scene="limits"] .lim-deep-section h3 {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin: 0 0 8px;
+  color: var(--lim-ink);
+  font-family: var(--lim-mono);
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.5;
+}
+
+[data-scene="limits"] .lim-deep-section h3 span {
+  color: var(--lim-blue);
+  font-size: 12px;
+}
+
+[data-scene="limits"] .lim-deep-section p {
+  margin: 0;
+  color: var(--lim-muted);
+  font-size: 15px;
+  line-height: 1.7;
+}
+
+[data-scene="limits"] .lim-deep-section p + p { margin-top: 12px; }
+
+[data-scene="limits"] .lim-deep-section strong { color: var(--lim-ink); font-weight: 500; }
+
+[data-scene="limits"] .lim-deep-key {
+  margin: 30px 0 0;
+  padding: 16px 0 16px 18px;
+  border-left: 2px solid var(--lim-blue);
+  color: var(--lim-ink);
+  font-size: 15px;
+  line-height: 1.65;
+}
+
+[data-scene="limits"] .lim-deep-key-label {
+  display: block;
+  margin-bottom: 6px;
+  color: var(--lim-blue);
+  font-family: var(--lim-mono);
+  font-size: 11px;
+  line-height: 1.4;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+[data-scene="limits"] .lim-deep-more {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 30px 0 0;
+  padding: 18px 0 0;
+  border-top: 1px solid var(--lim-line);
+}
+
+[data-scene="limits"] .lim-deep-more a {
+  color: var(--lim-blue);
+  font-family: var(--lim-mono);
+  font-size: 13px;
+  line-height: 1.6;
+  text-decoration: none;
+}
+
+[data-scene="limits"] .lim-deep-more a:hover,
+[data-scene="limits"] .lim-deep-more a:focus-visible {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+[data-scene="limits"] .lim-deep-footnote {
+  color: var(--lim-muted);
+  font-family: var(--lim-mono);
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+/* Responsive ------------------------------------------------------------------ */
+
+@media (max-width: 900px) {
+  [data-scene="limits"] .lim-stage {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 760px) {
+  [data-scene="limits"] .lim-failures {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  [data-scene="limits"] .lim-hero { margin-bottom: 24px; }
+
+  [data-scene="limits"] .lim-lede { font-size: 16px; }
+
+  [data-scene="limits"] .lim-lab { padding: 18px 16px 16px; }
+
+  [data-scene="limits"] .lim-lab-bar { margin-bottom: 12px; font-size: 11px; }
+
+  [data-scene="limits"] .lim-lab-tag { white-space: normal; }
+
+  [data-scene="limits"] .lim-claim { gap: 10px; padding-left: 10px; }
+
+  [data-scene="limits"] .lim-actions { align-items: stretch; }
+
+  [data-scene="limits"] .lim-action-btns { width: 100%; }
+
+  [data-scene="limits"] .lim-action-btns .lim-btn { flex: 1 1 auto; justify-content: center; }
+
+  [data-scene="limits"] .lim-sheet-head { padding: 15px 18px; }
+  [data-scene="limits"] .lim-sheet-scroll { padding: 24px 20px 40px; }
+  [data-scene="limits"] .lim-deep-title { font-size: 1.8rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-scene="limits"] .lim-sheet[open] { animation: none; }
+
+  [data-scene="limits"] .lim-mark,
+  [data-scene="limits"] .lim-btn,
+  [data-scene="limits"] .lim-sheet-close {
+    transition: none;
+  }
+}
+
+@media (forced-colors: active) {
+  [data-scene="limits"] .lim-mark[aria-pressed="true"] {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
+
+  [data-scene="limits"] .lim-badge { border-color: CanvasText; }
+  [data-scene="limits"] .lim-claim.is-supported { border-left-color: Highlight; }
+  [data-scene="limits"] .lim-claim.is-contradicted { border-left-color: Mark; }
+  [data-scene="limits"] .lim-claim.is-absent { border-left-color: CanvasText; }
+}
