@@ -18,6 +18,14 @@
  * absent or throws, the shell renders a fallback card (with its own
  * <h1>) linking to guide.html#<id> instead of raising an error.
  *
+ * Availability manifest: AVAILABLE_SCENES below lists the routes that
+ * have shipped scene modules. A route not listed renders the fallback
+ * card immediately without requesting its CSS/JS at all (no 404s, no
+ * loading flash). When a new scene slice lands its js/scenes/<id>.js
+ * and css/scenes/<id>.css, that same PR adds the route id here — the
+ * one small shared edit a scene PR makes. The gate enforces that the
+ * manifest and the files on disk cannot drift apart.
+ *
  * Dialog helper: window.LLMGuide.ui.openDialog(dialog, trigger) and
  * LLMGuide.ui.closeDialog(dialog) - showModal with backdrop-click and
  * [data-close] handling, body scroll lock, and focus return. Scenes
@@ -52,6 +60,20 @@
 
   var byId = {};
   ROUTES.forEach(function (route) { byId[route.id] = route; });
+
+  /* Availability manifest: routes with shipped scene modules. A scene
+     slice adds its route id here in the same PR that lands its files;
+     the gate fails if this list and js/scenes/ + css/scenes/ drift. */
+  var AVAILABLE_SCENES = [
+    "big-picture",
+    "tokens",
+    "embeddings",
+    "attention",
+    "inference",
+    "context"
+  ];
+  var availableScenes = {};
+  AVAILABLE_SCENES.forEach(function (id) { availableScenes[id] = true; });
 
   var SITE_TITLE = "The LLM Field Guide";
 
@@ -397,6 +419,15 @@
 
   function loadScene(route, section) {
     if (settled[route.id]) return;
+    if (!availableScenes[route.id]) {
+      /* Not in the manifest: show the fallback immediately. No <link>
+         or <script> is injected, so unbuilt routes make no requests
+         (no 404s) and there is no loading flash. */
+      settled[route.id] = true;
+      renderFallback(section, route);
+      settleFocus(route, section);
+      return;
+    }
     renderLoading(section);
 
     Promise.all([loadStylesheet(route.id), loadScript(route.id)]).then(

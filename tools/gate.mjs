@@ -251,9 +251,59 @@ export function checkRoutes(siteJs) {
   return errors;
 }
 
+/* ------------------------------------------------------------------ *
+ * Availability manifest (AVAILABLE_SCENES in js/site.js)
+ *
+ * The manifest is the loader's allow-list: only listed routes request
+ * their scene files; unlisted routes render the fallback immediately
+ * with no requests. The manifest and the files on disk must not drift:
+ * every available route needs both files (registration, <h1> and CSS
+ * scoping are checked by checkScenes), and every scene file on disk
+ * must be listed. A scene slice landing new files adds its route id
+ * to AVAILABLE_SCENES in the same PR.
+ * ------------------------------------------------------------------ */
+
+export function extractAvailableScenes(siteJs) {
+  const block = /AVAILABLE_SCENES\s*=\s*\[([\s\S]*?)\]/.exec(siteJs);
+  if (!block) return null;
+  const ids = [];
+  const re = /["']([^"']+)["']/g;
+  let m;
+  while ((m = re.exec(block[1]))) ids.push(m[1]);
+  return ids;
+}
+
+export function checkAvailability(siteJs, ctx) {
+  const errors = [];
+  const ids = extractAvailableScenes(siteJs);
+  if (ids === null) {
+    errors.push("shell: missing AVAILABLE_SCENES availability manifest in js/site.js");
+    return { errors, available: new Set() };
+  }
+
+  const available = new Set();
+  for (const id of ids) {
+    if (available.has(id)) errors.push(`duplicate available scene "${id}"`);
+    available.add(id);
+  }
+  for (const id of available) {
+    if (!ROUTE_ID_SET.has(id)) {
+      errors.push(`unknown route "${id}" in availability manifest`);
+      continue;
+    }
+    const js = `js/scenes/${id}.js`;
+    const css = `css/scenes/${id}.css`;
+    if (!ctx.exists(js)) errors.push(`available scene "${id}": ${js} does not exist`);
+    if (!ctx.exists(css)) errors.push(`available scene "${id}": ${css} does not exist`);
+  }
+
+  return { errors, available };
+}
+
 /* Any scene module present on disk must be complete: a known route id,
-   its CSS partner (scoped), and a registration of LLMGuide.scenes.<id>. */
-export function checkScenes(ctx) {
+   listed in the availability manifest when one is supplied, its CSS
+   partner (scoped), and a registration of LLMGuide.scenes.<id>. */
+export function checkScenes(ctx, available = null) {
   const errors = [];
   if (typeof ctx.list !== "function") return errors;
 
@@ -273,6 +323,11 @@ export function checkScenes(ctx) {
     if (!ROUTE_ID_SET.has(id)) {
       errors.push(`unknown scene "${id}" (${js} is not one of the 13 routes)`);
       continue;
+    }
+    if (available !== null && !available.has(id)) {
+      errors.push(
+        `scene "${id}": ${js} present on disk but route is not listed in AVAILABLE_SCENES availability manifest`
+      );
     }
     if (!ctx.exists(css)) errors.push(`scene "${id}": ${css} does not exist`);
     if (ctx.exists(css)) {
@@ -316,13 +371,18 @@ export function checkSite(ctx, opts = {}) {
     );
   }
 
+  let available = null;
   if (!ctx.exists("js/site.js")) {
     errors.push("js/site.js: missing");
   } else {
-    errors.push(...checkRoutes(ctx.read("js/site.js")));
+    const siteJs = ctx.read("js/site.js");
+    errors.push(...checkRoutes(siteJs));
+    const availability = checkAvailability(siteJs, ctx);
+    errors.push(...availability.errors);
+    available = availability.available;
   }
 
-  errors.push(...checkScenes(ctx));
+  errors.push(...checkScenes(ctx, available));
   return errors;
 }
 
@@ -491,7 +551,8 @@ function selfTest() {
     ROUTE_IDS.map((id) => `  { id: "${id}", no: "00", name: "Scene" }`).join(",\n") +
     '\n];\nvar a = "css/scenes/", b = "js/scenes/";' +
     '\nvar reg = window.LLMGuide.scenes; var fb = "guide.html#" + id;' +
-    '\ntry { localStorage.setItem("llm-guide-theme", "dark"); } catch (e) {}';
+    '\ntry { localStorage.setItem("llm-guide-theme", "dark"); } catch (e) {}' +
+    "\nvar AVAILABLE_SCENES = [];";
 
   const shellClean = `<!doctype html>
 <html lang="en"><head>
@@ -619,6 +680,34 @@ ${sections}
         extraFiles: ["css/scenes/nope.css"]
       }),
       want: "unknown scene"
+    },
+    {
+      name: "available scene with both files passes",
+      ctx: siteCtx({
+        siteJs: siteJsClean.replace("AVAILABLE_SCENES = []", 'AVAILABLE_SCENES = ["tokens"]'),
+        sceneFiles: ["tokens.js"],
+        sceneJsText:
+          'window.LLMGuide.scenes.tokens = function (root) { var h = document.createElement("h1"); root.appendChild(h); };',
+        sceneCssText: '[data-scene="tokens"] .x { color: red; }'
+      }),
+      want: null
+    },
+    {
+      name: "available route missing its files",
+      ctx: siteCtx({
+        siteJs: siteJsClean.replace("AVAILABLE_SCENES = []", 'AVAILABLE_SCENES = ["tokens"]')
+      }),
+      want: 'available scene "tokens": js/scenes/tokens.js does not exist'
+    },
+    {
+      name: "scene file present but not in manifest",
+      ctx: siteCtx({
+        sceneFiles: ["tokens.js"],
+        sceneJsText:
+          'window.LLMGuide.scenes.tokens = function (root) { var h = document.createElement("h1"); root.appendChild(h); };',
+        sceneCssText: '[data-scene="tokens"] .x { color: red; }'
+      }),
+      want: "not listed in AVAILABLE_SCENES"
     }
   ];
 
