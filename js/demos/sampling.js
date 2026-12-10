@@ -173,7 +173,7 @@
         </div>
 
         <ul class="s-notes">
-          <li><strong>Temperature</strong> divides the logits before softmax turns them into probabilities. Below 1 (e.g. 0.3) the best token hogs almost all the probability &mdash; more predictable. Above 1 (e.g. 1.5) the bars flatten &mdash; long shots get a real chance, so text is more surprising. It is clamped at 0.1 here and never reaches 0, where division would break.</li>
+          <li><strong>Temperature</strong> divides the logits before softmax turns them into probabilities. Below 1 (e.g. 0.3) the best token hogs almost all the probability &mdash; more predictable. Above 1 (e.g. 1.5) the bars flatten &mdash; long shots get a real chance, so text is more surprising. Real systems allow temperature&nbsp;0 as greedy decoding &mdash; always take the top token. This demo clamps temperature at 0.1 so the softmax arithmetic stays defined; that clamp is a toy/UI constraint, not a law of sampling.</li>
           <li><strong>Top-k</strong> simply keeps the k highest tokens and cuts the rest. Top-k&nbsp;=&nbsp;1 leaves a single survivor.</li>
           <li><strong>Top-p</strong> (also called nucleus sampling) keeps the smallest set of best tokens whose probabilities add up to at least p, then cuts the rest. A small p can leave just one token.</li>
           <li><strong>Greedy decoding</strong> means always taking the single best token &mdash; top-k&nbsp;=&nbsp;1 with any temperature ends up there. It is deterministic, but can fall into dull repetition.</li>
