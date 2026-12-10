@@ -16,6 +16,34 @@
   border: 0;
 }
 
+/* ---------- scene hero ---------- */
+
+[data-scene="embeddings"] .emb-hero {
+  margin-bottom: 36px;
+  min-width: 0;
+}
+
+[data-scene="embeddings"] .emb-hero-title {
+  max-width: 100%;
+  margin: 0 0 20px;
+  color: var(--ink, #161616);
+  font-family: var(--font-mono, ui-monospace, "SF Mono", "Cascadia Code", "Roboto Mono", Menlo, Consolas, "Liberation Mono", "DejaVu Sans Mono", monospace);
+  font-size: clamp(2.45rem, 4.02vw, 3.62rem);
+  font-weight: 400;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+
+[data-scene="embeddings"] .emb-lede {
+  max-width: 780px;
+  margin: 0;
+  color: var(--muted, #6b6b6b);
+  font-size: 18px;
+  line-height: 1.4;
+}
+
 /* ---------- the panel ---------- */
 
 [data-scene="embeddings"] .emb-lab {
@@ -788,6 +816,12 @@
 }
 
 @media (max-width: 640px) {
+  [data-scene="embeddings"] .emb-hero { margin-bottom: 28px; }
+  [data-scene="embeddings"] .emb-hero-title {
+    margin-bottom: 16px;
+    font-size: clamp(2.45rem, 10.1vw, 3rem);
+  }
+  [data-scene="embeddings"] .emb-lede { font-size: 16px; line-height: 1.45; }
   [data-scene="embeddings"] .emb-lab { padding: 18px 16px 16px; }
   [data-scene="embeddings"] .emb-lab-bar { font-size: 11px; margin-bottom: 12px; }
   [data-scene="embeddings"] .emb-intro { font-size: 12px; margin-bottom: 16px; padding-bottom: 13px; }

@@ -108,6 +108,11 @@
     }
 
     root.innerHTML =
+      '<header class="emb-hero">' +
+        '<h1 class="emb-hero-title">Meaning is a place.</h1>' +
+        '<p class="emb-lede">Embeddings turn arbitrary token IDs into points in a space where distance starts to mean something.</p>' +
+      "</header>" +
+
       '<section class="emb-lab" aria-labelledby="' + uid + '-lab-title">' +
         '<div class="emb-lab-bar">' +
           '<span id="' + uid + '-lab-title">Embedding map</span>' +
