@@ -71,7 +71,8 @@
     "attention",
     "training",
     "inference",
-    "context"
+    "context",
+    "using"
   ];
   var availableScenes = {};
   AVAILABLE_SCENES.forEach(function (id) { availableScenes[id] = true; });
