@@ -61,6 +61,7 @@
       kvheads: "ctx-kvheads-" + uid,
       headdim: "ctx-headdim-" + uid,
       precisionLabel: "ctx-precision-label-" + uid,
+      chartSummary: "ctx-chart-summary-" + uid,
       chartTitle: "ctx-chart-title-" + uid,
       chartDesc: "ctx-chart-desc-" + uid,
       dialogTitle: "ctx-dialog-title-" + uid
@@ -110,7 +111,7 @@
               <label for="${ids.context}">Context length</label>
               <output data-out="context" for="${ids.context}">32.0k</output>
             </div>
-            <input id="${ids.context}" class="ctx-range" type="range" min="0" max="10" step="1" value="5"
+            <input id="${ids.context}" class="ctx-range" type="range" min="0" max="10" step="1" value="5" aria-valuetext="32,000 tokens"
               aria-describedby="ctx-context-hint-${uid}" />
             <p class="ctx-hint" id="ctx-context-hint-${uid}">Tokens in the window; doubles each step, from 1k to 1M.</p>
             <div class="ctx-ticks" aria-hidden="true"><span style="left:0%">1k</span><span style="left:30%">8k</span><span style="left:50%">32k</span><span style="left:70%">128k</span><span style="left:90%">512k</span><span style="left:100%">1M</span></div>
@@ -121,8 +122,8 @@
               <label for="${ids.layers}">Layers</label>
               <output data-out="layers" for="${ids.layers}">32</output>
             </div>
-            <input id="${ids.layers}" class="ctx-range" type="range" min="8" max="120" step="1" value="32" />
-            <p class="ctx-hint">Transformer blocks stacked on top of each other.</p>
+            <input id="${ids.layers}" class="ctx-range" type="range" min="8" max="120" step="1" value="32" aria-describedby="ctx-layers-hint-${uid}" />
+            <p class="ctx-hint" id="ctx-layers-hint-${uid}">Transformer blocks stacked on top of each other.</p>
           </div>
 
           <div class="ctx-control">
@@ -130,8 +131,8 @@
               <label for="${ids.kvheads}">KV heads <span class="ctx-control-sub">(GQA)</span></label>
               <output data-out="kvHeads" for="${ids.kvheads}">8</output>
             </div>
-            <input id="${ids.kvheads}" class="ctx-range" type="range" min="4" max="64" step="1" value="8" />
-            <p class="ctx-hint">Key/Value heads actually stored. Grouped-query attention lets several query heads share one.</p>
+            <input id="${ids.kvheads}" class="ctx-range" type="range" min="4" max="64" step="1" value="8" aria-describedby="ctx-kvheads-hint-${uid}" />
+            <p class="ctx-hint" id="ctx-kvheads-hint-${uid}">Key/Value heads actually stored. Grouped-query attention lets several query heads share one.</p>
           </div>
 
           <div class="ctx-control">
@@ -139,8 +140,8 @@
               <label for="${ids.headdim}">Head width</label>
               <output data-out="headDim" for="${ids.headdim}">128</output>
             </div>
-            <input id="${ids.headdim}" class="ctx-range" type="range" min="64" max="256" step="1" value="128" />
-            <p class="ctx-hint">Numbers stored per Key/Value head.</p>
+            <input id="${ids.headdim}" class="ctx-range" type="range" min="64" max="256" step="1" value="128" aria-describedby="ctx-headdim-hint-${uid}" />
+            <p class="ctx-hint" id="ctx-headdim-hint-${uid}">Numbers stored per Key/Value head.</p>
           </div>
 
           <div class="ctx-control">
@@ -173,6 +174,7 @@
         </dl>
 
         <p class="ctx-formula" data-formula></p>
+        <p class="ctx-units-note">Storage sizes use binary units: 1 GB = 1024&sup3; bytes here, and the meter&rsquo;s 80 GiB is 80 &times; 1024&sup3; bytes.</p>
 
         <div class="ctx-meter-block">
           <div class="ctx-meter-head">
@@ -192,20 +194,21 @@
             <span class="ctx-legend-item"><span class="ctx-swatch ctx-swatch--kv" aria-hidden="true"></span>KV cache size &mdash; grows linearly</span>
             <span class="ctx-legend-item"><span class="ctx-swatch ctx-swatch--pairs" aria-hidden="true"></span>Attention pairs &mdash; grows quadratically</span>
           </div>
-          <div class="ctx-chart-scroll" tabindex="0" aria-label="Chart of KV cache size and attention pairs versus context length. A text summary follows the chart.">
+          <div class="ctx-chart-scroll" tabindex="0" role="group" aria-label="Chart of KV cache size and attention pairs versus context length" aria-describedby="${ids.chartSummary}">
             <div data-chart></div>
           </div>
-          <p class="ctx-chart-summary" data-chart-summary></p>
+          <p class="ctx-chart-summary" id="${ids.chartSummary}" data-chart-summary></p>
           <p class="ctx-chart-note">Both curves are scaled to their own value at 1M tokens so their <em>shapes</em> can be compared. The dashed vertical line is your current context length.</p>
         </div>
 
-        <p class="ctx-summary" data-summary aria-live="polite"></p>
+        <p class="ctx-summary" data-summary></p>
+        <p class="ctx-sr-only" role="status" data-status></p>
         <p class="ctx-honest-note">Illustrative arithmetic with invented settings &mdash; useful for seeing the growth shapes, not a spec sheet for any real model or GPU.</p>
       </section>
 
       <div class="ctx-meta">
         <p class="ctx-caption">Every token you add stays resident in the cache until generation ends. Double the context and the cache doubles &mdash; the pairs roughly quadruple.</p>
-        <button class="ctx-btn" type="button" data-open-deep>
+        <button class="ctx-btn" type="button" data-open-deep aria-haspopup="dialog">
           The fine print
           <span class="ctx-btn-mark" aria-hidden="true">+</span>
         </button>
@@ -315,7 +318,9 @@
               settings. The presets set layers, KV heads and head width only; they are not
               any real model&rsquo;s actual specs. The 80 GiB meter is for scale only: a real
               GPU must also hold the model weights and working activations, and the share is
-              computed against 80 &times; 1024&sup3; bytes. Attention pairs are approximated
+              computed against 80 &times; 1024&sup3; bytes. Storage figures use binary units
+              (1 GB = 1024&sup3; bytes), which is why the meter says GiB while the size
+              readouts say GB. Attention pairs are approximated
               as context&sup2; &divide; 2, ignoring layers, heads and causal detail beyond
               that shape. The numbers are computed live &mdash; change a slider and they are
               real arithmetic on invented settings.
@@ -359,6 +364,7 @@
       chart: root.querySelector("[data-chart]"),
       chartSummary: root.querySelector("[data-chart-summary]"),
       summary: root.querySelector("[data-summary]"),
+      status: root.querySelector("[data-status]"),
       presetBtns: root.querySelectorAll("[data-preset]"),
       precisionBtns: root.querySelectorAll("[data-precision]"),
       dialog: root.querySelector("[data-deep-dialog]"),
@@ -417,6 +423,7 @@
 
     function renderControls() {
       el.ctx.value = String(state.contextIndex);
+      el.ctx.setAttribute("aria-valuetext", group(contextLen()) + " tokens");
       el.layers.value = String(state.layers);
       el.kvHeads.value = String(state.kvHeads);
       el.headDim.value = String(state.headDim);
@@ -549,6 +556,12 @@
         " attention pairs. Double the context and the cache doubles — but the pairs roughly quadruple.";
     }
 
+    /* Short, debounced status for screen readers. The long visible summary
+       is deliberately not a live region: rewriting it on every slider
+       "input" would queue a long announcement per step while dragging.
+       This status only speaks once updates settle. */
+    var statusTimer = null;
+
     function renderAll() {
       var m = compute();
       renderControls();
@@ -556,6 +569,13 @@
       renderMeter(m);
       renderChart(m);
       renderSummary(m);
+      if (statusTimer) clearTimeout(statusTimer);
+      statusTimer = setTimeout(function () {
+        if (!el.status) return;
+        el.status.textContent =
+          group(m.ctx) + " tokens: KV cache " + lib.formatBytes(m.kvBytes) +
+          ", about " + lib.formatCount(Math.round(m.pairs)) + " attention pairs.";
+      }, 700);
       return m;
     }
 
