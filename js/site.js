@@ -74,7 +74,8 @@
     "posttraining",
     "inference",
     "context",
-    "using"
+    "using",
+    "limits"
   ];
   var availableScenes = {};
   AVAILABLE_SCENES.forEach(function (id) { availableScenes[id] = true; });
