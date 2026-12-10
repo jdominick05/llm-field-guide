@@ -76,7 +76,8 @@
     "context",
     "using",
     "limits",
-    "efficiency"
+    "efficiency",
+    "safety"
   ];
   var availableScenes = {};
   AVAILABLE_SCENES.forEach(function (id) { availableScenes[id] = true; });
