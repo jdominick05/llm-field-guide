@@ -227,7 +227,9 @@
                 <strong>Softmax</strong> turns them into a probability distribution that sums to 100%.
                 Dividing each logit by <strong>temperature</strong> before softmax reshapes that distribution:
                 below 1 sharpens it toward the favourite, above 1 flattens it and gives long shots a real chance.
-                Temperature can never reach 0, where the division would break &mdash; this scene clamps it at 0.1.
+                Real systems treat temperature 0 as a standard greedy setting &mdash; always take the most
+                likely token &mdash; not as an invalid value. This scene clamps its temperature slider at 0.1
+                so the softmax arithmetic stays defined; that clamp is a toy/UI constraint, not a law of sampling.
               </p>
               <p>
                 The probability of a token is the model&rsquo;s estimate of what comes next in text like this &mdash;
