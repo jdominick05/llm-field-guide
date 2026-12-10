@@ -75,7 +75,8 @@
     "inference",
     "context",
     "using",
-    "limits"
+    "limits",
+    "efficiency"
   ];
   var availableScenes = {};
   AVAILABLE_SCENES.forEach(function (id) { availableScenes[id] = true; });
