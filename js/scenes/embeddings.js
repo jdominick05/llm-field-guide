@@ -469,14 +469,17 @@
         var btn = document.createElement("button");
         btn.type = "button";
         btn.className = "emb-near-row";
-        btn.setAttribute(
-          "aria-label",
-          "Select " + item.word + ", cosine similarity " + item.score.toFixed(3)
-        );
+
+        /* No aria-label: the accessible name is built from the content
+           so it always contains the visible rank, word and score in
+           reading order (axe label-content-name-mismatch). The
+           sr-only framing supplies the verb and the unit. */
+        var selectVerb = document.createElement("span");
+        selectVerb.className = "sr-only";
+        selectVerb.textContent = "Select ";
 
         var rank = document.createElement("span");
         rank.className = "emb-near-rank";
-        rank.setAttribute("aria-hidden", "true");
         rank.textContent = String(i + 1);
 
         var name = document.createElement("span");
@@ -491,14 +494,19 @@
         fill.style.width = (Math.max(0, Math.min(1, item.score)) * 100).toFixed(1) + "%";
         meter.appendChild(fill);
 
+        var cosineWord = document.createElement("span");
+        cosineWord.className = "sr-only";
+        cosineWord.textContent = ", cosine similarity ";
+
         var score = document.createElement("span");
         score.className = "emb-near-score";
-        score.setAttribute("aria-hidden", "true");
         score.textContent = item.score.toFixed(3);
 
+        btn.appendChild(selectVerb);
         btn.appendChild(rank);
         btn.appendChild(name);
         btn.appendChild(meter);
+        btn.appendChild(cosineWord);
         btn.appendChild(score);
         btn.addEventListener("click", function () {
           selectWord(item.word, { focusPoint: true, source: "neighbour" });
