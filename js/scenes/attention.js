@@ -16,6 +16,10 @@
   window.LLMGuide = window.LLMGuide || {};
   window.LLMGuide.scenes = window.LLMGuide.scenes || {};
 
+  /* Per-mount counter so every mount's ids are unique (a second mount
+     or test harness mounting the scene twice cannot collide). */
+  var instanceCount = 0;
+
   var TOKENS = [
     "The", "animal", "didn't", "cross", "the", "street",
     "because", "it", "was", "too", "tired"
@@ -101,16 +105,38 @@
     });
   }
 
+  /* Largest-remainder rounding: turn a row of weights (summing to 1)
+     into integer units (100 for whole percents, 1000 for tenths) that
+     sum to exactly `units`, so the displayed percentages of every row
+     — including masked rows — add up to exactly 100. Plain Math.round per
+     cell can drift a row to 99% or 101%. Ties break toward the larger
+     raw share, then the earlier column; zero-weight cells (including
+     masked future cells) never receive a remainder unit, because the
+     deficit is no larger than the number of non-zero fractional parts. */
+  function percentUnits(row, units) {
+    var total = row.reduce(function (a, b) { return a + b; }, 0);
+    if (!(total > 0)) return row.map(function () { return 0; });
+    var raw = row.map(function (w) { return (w / total) * units; });
+    var out = raw.map(function (v) { return Math.floor(v); });
+    var deficit = units - out.reduce(function (a, b) { return a + b; }, 0);
+    var order = row.map(function (_w, k) { return k; }).sort(function (a, b) {
+      var fa = raw[a] - Math.floor(raw[a]);
+      var fb = raw[b] - Math.floor(raw[b]);
+      return (fb - fa) || (raw[b] - raw[a]) || (a - b);
+    });
+    for (var i = 0; i < deficit; i++) {
+      var k = order[i % order.length];
+      out[k] += 1;
+    }
+    return out;
+  }
+
   function argmaxOf(row) {
     var best = 0;
     for (var i = 1; i < row.length; i++) {
       if (row[i] > row[best]) best = i;
     }
     return best;
-  }
-
-  function rowSum(row) {
-    return row.reduce(function (a, b) { return a + b; }, 0);
   }
 
   /* Blue fill on the dark panel: pale for a whisper, bright for a stare.
@@ -140,6 +166,11 @@
   function pad2(v) { return v < 10 ? "0" + v : String(v); }
 
   window.LLMGuide.scenes.attention = function (root) {
+    instanceCount += 1;
+    var uid = "att" + instanceCount + "-";
+    var sentenceLabelId = uid + "sentence-label";
+    var deepTitleId = uid + "deep-title";
+
     var state = {
       head: "subject",
       masked: false,
@@ -167,8 +198,8 @@
 
         '<p class="att-head-desc" aria-live="polite"></p>' +
 
-        '<p class="att-sentence-label" id="att04-sentence-label">The animal didn&rsquo;t cross the street because it was too tired. Pick a word:</p>' +
-        '<div class="att-sentence" role="group" aria-labelledby="att04-sentence-label"></div>' +
+        '<p class="att-sentence-label" id="' + sentenceLabelId + '">The animal didn&rsquo;t cross the street because it was too tired. Pick a word:</p>' +
+        '<div class="att-sentence" role="group" aria-labelledby="' + sentenceLabelId + '"></div>' +
 
         '<div class="att-layout">' +
           '<div class="att-main">' +
@@ -188,7 +219,7 @@
             '<p class="att-cell-pct"><span class="att-cell-pct-num"></span><span class="att-cell-pct-note"></span></p>' +
             '<p class="att-cell-rowline"></p>' +
             '<div class="att-breakdown">' +
-              '<h3 class="att-break-title"></h3>' +
+              '<h2 class="att-break-title"></h2>' +
               '<p class="att-break-sub"></p>' +
               '<div class="att-bars"></div>' +
             "</div>" +
@@ -206,13 +237,13 @@
         "</div>" +
       "</div>" +
 
-      '<dialog class="att-dialog" aria-labelledby="att04-deep-title">' +
+      '<dialog class="att-dialog" aria-labelledby="' + deepTitleId + '">' +
         '<div class="att-dialog-head">' +
           '<p class="att-dialog-kicker">[04] Attention / The fine print</p>' +
           '<button type="button" class="att-dialog-close" aria-label="Close the fine print">Close <span aria-hidden="true">&times;</span></button>' +
         "</div>" +
         '<div class="att-dialog-scroll" tabindex="0">' +
-          '<h2 id="att04-deep-title">How attention really works.</h2>' +
+          '<h2 id="' + deepTitleId + '">How attention really works.</h2>' +
           '<p class="att-deep-lede">Consider the word <em>bank</em>. In &ldquo;I sat by the river bank&rdquo; it means something different from &ldquo;I deposited money at the bank&rdquo;. A token&rsquo;s embedding is a fixed starting point; its meaning in context has to be assembled from its neighbours. Attention is how that assembly happens, and it is the heart of the transformer.</p>' +
 
           '<section class="att-deep-section">' +
@@ -370,13 +401,14 @@
 
     function updateHeatmap() {
       var matrix = currentMatrix();
+      var pctRows = matrix.map(function (row) { return percentUnits(row, 100); });
       for (var q = 0; q < TOKENS.length; q++) {
         var row = matrix[q] || [];
         for (var k = 0; k < TOKENS.length; k++) {
           var w = row[k] || 0;
           var cell = cells[q][k];
           var blocked = state.masked && k > q;
-          var pct = Math.round(w * 100);
+          var pct = pctRows[q][k];
           cell.classList.toggle("is-masked", blocked);
           cell.classList.toggle("is-selected", q === state.cell.q && k === state.cell.k);
           cell.classList.toggle("is-in-row", q === state.query);
@@ -441,16 +473,17 @@
       cellPairEl.appendChild(arrow);
       cellPairEl.appendChild(kWord);
 
-      cellPctNumEl.textContent = Math.round(w * 100) + "%";
+      cellPctNumEl.textContent = percentUnits(row, 100)[k] + "%";
       cellPctNoteEl.textContent = blocked
         ? "0.00 of the row · " + note
         : w.toFixed(2) + " of the row · " + note;
 
       var selectedRow = matrix[state.query];
+      var selectedPct = percentUnits(selectedRow, 100);
       cellRowlineEl.textContent =
         "Query row “" + TOKENS[state.query] + "” adds up to " +
-        (rowSum(selectedRow) * 100).toFixed(1) + "% · strongest look: “" +
-        TOKENS[top] + "” at " + Math.round(selectedRow[top] * 100) + "%";
+        selectedPct.reduce(function (a, b) { return a + b; }, 0) + "% · strongest look: “" +
+        TOKENS[top] + "” at " + selectedPct[top] + "%";
     }
 
     function renderBreakdown() {
@@ -458,10 +491,12 @@
       var top = argmaxOf(row);
       breakTitleEl.textContent =
         "“" + TOKENS[state.query] + "” gathers mostly from “" + TOKENS[top] + "”";
+      var tenthUnits = percentUnits(row, 1000);
       breakSubEl.textContent =
         "Row " + (state.query + 1) + " of " + TOKENS.length +
         (state.masked ? ", future words blocked by the causal mask" : "") +
-        ". Percentages add up to " + (rowSum(row) * 100).toFixed(1) + "%.";
+        ". Percentages add up to " +
+        (tenthUnits.reduce(function (a, b) { return a + b; }, 0) / 10).toFixed(1) + "%.";
 
       var order = TOKENS.map(function (_token, k) { return k; }).sort(function (a, b) {
         return ((row[b] || 0) - (row[a] || 0)) || (a - b);
@@ -487,7 +522,7 @@
         track.appendChild(fill);
         var pctEl = document.createElement("span");
         pctEl.className = "att-bar-pct";
-        pctEl.textContent = blocked ? "blocked" : (w * 100).toFixed(1) + "%";
+        pctEl.textContent = blocked ? "blocked" : (tenthUnits[k] / 10).toFixed(1) + "%";
         rowEl.appendChild(tokenEl);
         rowEl.appendChild(track);
         rowEl.appendChild(pctEl);

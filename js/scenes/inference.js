@@ -56,7 +56,8 @@
     var lib = window.LLMGuide.lib;
     if (!lib) {
       root.innerHTML =
-        '<p class="inf-fallback">The shared library (js/lib.js) did not load, so this scene cannot run.</p>';
+        '<div class="inf-fallback"><h1>Inference and sampling</h1>' +
+        "<p>The shared library (js/lib.js) did not load, so this scene cannot run.</p></div>";
       return;
     }
 
@@ -528,12 +529,19 @@
     }
 
     function onSettingsChanged() {
+      var wasStale = state.countsStale;
       state.chosenIndex = -1;
       if (state.counts) {
         state.countsStale = true;
         state.countsStaleReason = "settings";
       }
       renderAll();
+      /* Announce the moment Draw-100 counts go stale (once per stale
+         episode, not on every slider tick): the visible draw status
+         and stale note are not live regions. */
+      if (state.counts && state.countsStale && !wasStale && el.draw100Status) {
+        el.draw100Status.textContent = el.drawStatus.textContent;
+      }
     }
 
     [el.temp, el.topK, el.topP].forEach(function (input) {
@@ -609,6 +617,7 @@
     });
 
     reseedBtn.addEventListener("click", function () {
+      var wasStale = state.countsStale;
       state.seed = (state.seed + 7919) >>> 0;
       state.rng = lib.mulberry32(state.seed);
       el.reseedNote.textContent = "Reseeded to " + state.seed + " \u2014 log and last draw cleared.";
@@ -622,6 +631,9 @@
         state.countsStaleReason = "seed";
       }
       renderAll();
+      if (state.counts && state.countsStale && !wasStale && el.draw100Status) {
+        el.draw100Status.textContent = el.drawStatus.textContent;
+      }
       if (el.sampleStatus) el.sampleStatus.textContent = "";
     });
 
