@@ -18,6 +18,16 @@
   font-size: 14px;
 }
 
+[data-scene="inference"] .inf-fallback h1 {
+  margin: 0 0 8px;
+  font-size: 20px;
+  font-weight: 600;
+}
+
+[data-scene="inference"] .inf-fallback p {
+  margin: 0;
+}
+
 /* ------------------------------------------------------------------ *
    Hero (the one h1 for this scene; the shell owns the page chrome)
    ------------------------------------------------------------------ */
@@ -176,7 +186,7 @@
 }
 
 [data-scene="inference"] .inf-legend-swatch--ghost {
-  border: 1px dashed var(--panel-muted, #8f8f8f);
+  border: 1px dashed var(--panel-ink, #fafafa);
   background: rgba(250, 250, 250, 0.1);
 }
 
@@ -271,9 +281,17 @@
   background: var(--inf-panel-blue);
 }
 
+/* The ghost ("before") bar paints ABOVE the opaque final bar: a dashed
+   outline at the before-length, so the comparison stays visible even
+   where the final bar covers the same stretch (survivors rescale up,
+   so the ghost rectangle sits inside the final bar) and where the
+   final bar is cut away entirely. The dashed white edge reads on both
+   the blue final bar and the dark track. */
 [data-scene="inference"] .inf-bar-ghost {
-  border-right: 1px dashed var(--panel-muted, #8f8f8f);
-  background: rgba(250, 250, 250, 0.1);
+  z-index: 1;
+  box-sizing: border-box;
+  border: 1px dashed var(--panel-ink, #fafafa);
+  background: rgba(250, 250, 250, 0.08);
 }
 
 [data-scene="inference"] .inf-row.is-chosen .inf-track {

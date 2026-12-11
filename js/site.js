@@ -397,7 +397,7 @@
     text.className = "fallback-text";
     text.textContent =
       "This interactive scene has not landed yet. " +
-      "The complete chapter, with its diagrams and demos, is in the current guide.";
+      "The complete chapter is in the current guide.";
 
     var link = document.createElement("a");
     link.className = "btn fallback-link";
@@ -550,16 +550,19 @@
     }
   }
 
-  function routeFromHash(hash) {
+  function routeFromHash(hash, isBoot) {
     var id = (hash || "").replace(/^#/, "");
-    /* The skip link targets #scene (the <main> landmark); that is not a
-       route change and must not reset the current scene. */
-    if (id === "scene") return null;
+    /* The skip link targets #scene (the <main> landmark); after boot
+       that is not a route change and must not reset the current scene.
+       But a page loaded directly at #scene has no current scene yet,
+       so boot activates the default route (with boot's no-focus
+       semantics: handleHash(false, true) never moves focus). */
+    if (id === "scene") return isBoot ? ROUTES[0] : null;
     return byId[id] || ROUTES[0];
   }
 
-  function handleHash(focus) {
-    var route = routeFromHash(window.location.hash);
+  function handleHash(focus, isBoot) {
+    var route = routeFromHash(window.location.hash, isBoot);
     if (!route) return;
     if (window.location.hash !== "#" + route.id) {
       try {
@@ -634,5 +637,5 @@
    * ------------------------------------------------------------------ */
 
   syncThemeButtons();
-  handleHash(false);
+  handleHash(false, true);
 })();

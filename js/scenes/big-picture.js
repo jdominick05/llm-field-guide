@@ -231,7 +231,7 @@
           '</div>' +
 
           '<div class="bp-cand-head">' +
-            '<h3 class="bp-cand-title" id="' + ids.candTitle + '">What comes next?</h3>' +
+            '<h2 class="bp-cand-title" id="' + ids.candTitle + '">What comes next?</h2>' +
             '<p class="bp-cand-hint">Pick a bar to append that token. Tab, arrow keys and Enter work too.</p>' +
           '</div>' +
           '<div class="bp-candidates" data-candidates role="group" aria-labelledby="' +

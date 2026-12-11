@@ -656,14 +656,14 @@
 
 [data-scene="attention"] .att-dialog[open] {
   display: flex;
-  animation: att04-deep-in 220ms ease both;
+  animation: att-deep-in 220ms ease both;
 }
 
 [data-scene="attention"] .att-dialog::backdrop {
   background: rgba(0, 0, 0, 0.42);
 }
 
-@keyframes att04-deep-in {
+@keyframes att-deep-in {
   from { opacity: 0; transform: translateX(16px); }
   to { opacity: 1; transform: none; }
 }

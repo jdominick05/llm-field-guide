@@ -300,6 +300,110 @@ export function checkAvailability(siteJs, ctx) {
   return { errors, available };
 }
 
+/* Strip comments so the scene checks below cannot be satisfied by a
+   comment alone (a header mentioning an <h1> or a scoping selector is
+   not a heading or a rule). String and template literals are copied
+   verbatim. JS regex literals are recognised heuristically — a "/"
+   where a value could start — so a quote or "//" inside a regex (or
+   inside a string such as a URL) does not derail the scan. CSS uses
+   the same scanner with line comments, regexes and templates off. */
+export function stripComments(text, opts = {}) {
+  const lineComments = opts.lineComments !== false;
+  const regexLiterals = opts.regexLiterals !== false;
+  const templateStrings = opts.templateStrings !== false;
+  let out = "";
+  let lastSignificant = "";
+  let lastWord = "";
+  function note(ch) {
+    if (/\s/.test(ch)) return;
+    lastSignificant = ch;
+    lastWord = /[A-Za-z_$]/.test(ch) ? lastWord + ch : "";
+  }
+  function regexAllowed() {
+    if (!lastSignificant) return true;
+    if (
+      ["return", "typeof", "case", "in", "of", "new", "delete", "void", "do", "else", "yield", "await"].includes(lastWord)
+    ) {
+      return true;
+    }
+    return (
+      !/[A-Za-z0-9_$)\]}]/.test(lastSignificant) &&
+      lastSignificant !== '"' &&
+      lastSignificant !== "'" &&
+      lastSignificant !== "`"
+    );
+  }
+  let i = 0;
+  while (i < text.length) {
+    const ch = text[i];
+    const next = text[i + 1];
+    if (ch === "/" && next === "*") {
+      const end = text.indexOf("*/", i + 2);
+      i = end === -1 ? text.length : end + 2;
+      out += " ";
+      continue;
+    }
+    if (lineComments && ch === "/" && next === "/") {
+      while (i < text.length && text[i] !== "\n") i++;
+      continue;
+    }
+    if (ch === '"' || ch === "'" || (templateStrings && ch === "`")) {
+      const quote = ch;
+      out += ch;
+      i++;
+      while (i < text.length) {
+        const c = text[i];
+        out += c;
+        i++;
+        if (c === "\\") {
+          if (i < text.length) {
+            out += text[i];
+            i++;
+          }
+          continue;
+        }
+        if (c === quote) break;
+        if (quote !== "`" && c === "\n") break;
+      }
+      lastSignificant = quote;
+      lastWord = "";
+      continue;
+    }
+    if (regexLiterals && ch === "/" && regexAllowed()) {
+      out += ch;
+      i++;
+      let inClass = false;
+      while (i < text.length) {
+        const c = text[i];
+        out += c;
+        i++;
+        if (c === "\\") {
+          if (i < text.length) {
+            out += text[i];
+            i++;
+          }
+          continue;
+        }
+        if (c === "[") inClass = true;
+        else if (c === "]") inClass = false;
+        else if (c === "/" && !inClass) break;
+        else if (c === "\n") break;
+      }
+      while (i < text.length && /[a-z]/i.test(text[i])) {
+        out += text[i];
+        i++;
+      }
+      lastSignificant = '"';
+      lastWord = "";
+      continue;
+    }
+    out += ch;
+    note(ch);
+    i++;
+  }
+  return out;
+}
+
 /* Any scene module present on disk must be complete: a known route id,
    listed in the availability manifest when one is supplied, its CSS
    partner (scoped), and a registration of LLMGuide.scenes.<id>. */
@@ -331,17 +435,26 @@ export function checkScenes(ctx, available = null) {
     }
     if (!ctx.exists(css)) errors.push(`scene "${id}": ${css} does not exist`);
     if (ctx.exists(css)) {
-      const cssText = ctx.read(css);
+      const cssText = stripComments(ctx.read(css), {
+        lineComments: false,
+        regexLiterals: false,
+        templateStrings: false
+      });
       if (!cssText.includes(`[data-scene="${id}"]`) && !cssText.includes(`[data-scene='${id}']`)) {
         errors.push(`scene "${id}": ${css} is not scoped under [data-scene="${id}"]`);
       }
     }
     if (ctx.exists(js)) {
-      const src = ctx.read(js);
+      const src = stripComments(ctx.read(js));
       const registers =
         src.includes(`scenes.${id}`) || src.includes(`scenes["${id}"]`) || src.includes(`scenes['${id}']`);
       if (!registers) errors.push(`scene "${id}": ${js} does not register LLMGuide.scenes.${id}`);
-      if (!/<h1[\s>]|["']h1["']|\bh1\b/.test(src)) {
+      /* An <h1> counts only as markup in a string or a real
+         createElement("h1") call — the bare word h1 (even quoted)
+         anywhere else, comments included, proves nothing. */
+      const buildsH1 =
+        /<h1[\s>]/.test(src) || /createElement\(\s*["']h1["']\s*\)/.test(src);
+      if (!buildsH1) {
         errors.push(`scene "${id}": ${js} does not build an <h1> (each scene owns exactly one h1)`);
       }
     }
@@ -708,6 +821,56 @@ ${sections}
         sceneCssText: '[data-scene="tokens"] .x { color: red; }'
       }),
       want: "not listed in AVAILABLE_SCENES"
+    },
+    {
+      name: "duplicate available scene in manifest",
+      ctx: siteCtx({
+        siteJs: siteJsClean.replace("AVAILABLE_SCENES = []", 'AVAILABLE_SCENES = ["tokens", "tokens"]'),
+        sceneFiles: ["tokens.js"],
+        sceneJsText:
+          'window.LLMGuide.scenes.tokens = function (root) { var h = document.createElement("h1"); root.appendChild(h); };',
+        sceneCssText: '[data-scene="tokens"] .x { color: red; }'
+      }),
+      want: 'duplicate available scene "tokens"'
+    },
+    {
+      name: "unknown scene in availability manifest",
+      ctx: siteCtx({
+        siteJs: siteJsClean.replace("AVAILABLE_SCENES = []", 'AVAILABLE_SCENES = ["nope"]')
+      }),
+      want: 'unknown route "nope" in availability manifest'
+    },
+    {
+      name: "available route missing only its CSS",
+      ctx: siteCtx({
+        siteJs: siteJsClean.replace("AVAILABLE_SCENES = []", 'AVAILABLE_SCENES = ["tokens"]'),
+        sceneFiles: ["tokens.js"],
+        sceneJsText:
+          'window.LLMGuide.scenes.tokens = function (root) { var h = document.createElement("h1"); root.appendChild(h); };'
+      }),
+      want: 'available scene "tokens": css/scenes/tokens.css does not exist'
+    },
+    {
+      name: "h1 mentioned only in comments does not count",
+      ctx: siteCtx({
+        sceneFiles: ["tokens.js"],
+        sceneJsText:
+          'window.LLMGuide.scenes.tokens = function (root) {};\n' +
+          "/* builds an <h1> here */\n" +
+          '// document.createElement("h1") in a line comment\n',
+        sceneCssText: '[data-scene="tokens"] .x { color: red; }'
+      }),
+      want: "does not build an <h1>"
+    },
+    {
+      name: "CSS scoping mentioned only in a comment does not count",
+      ctx: siteCtx({
+        sceneFiles: ["tokens.js"],
+        sceneJsText:
+          'window.LLMGuide.scenes.tokens = function (root) { var h = document.createElement("h1"); root.appendChild(h); };',
+        sceneCssText: '/* scoped under [data-scene="tokens"] */\n.x { color: red; }'
+      }),
+      want: 'is not scoped under [data-scene="tokens"]'
     }
   ];
 

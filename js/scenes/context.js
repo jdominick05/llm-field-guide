@@ -562,7 +562,7 @@
        This status only speaks once updates settle. */
     var statusTimer = null;
 
-    function renderAll() {
+    function renderAll(opts) {
       var m = compute();
       renderControls();
       renderStats(m);
@@ -570,6 +570,10 @@
       renderChart(m);
       renderSummary(m);
       if (statusTimer) clearTimeout(statusTimer);
+      /* The boot render passes silent (like Tokens): announcing the
+         initial figures 700ms after load talks over the page for no
+         user action. Control changes still announce once settled. */
+      if (opts && opts.silent) return m;
       statusTimer = setTimeout(function () {
         if (!el.status) return;
         el.status.textContent =
@@ -662,6 +666,6 @@
       }
     }
 
-    renderAll();
+    renderAll({ silent: true });
   };
 })();
