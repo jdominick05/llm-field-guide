@@ -109,6 +109,17 @@ test("tokenize is deterministic and ids are stable", () => {
   assert.ok(a.every((t) => Number.isInteger(t.id) && t.id >= 0));
 });
 
+test("tokenize keeps a sentence-initial common word whole", () => {
+  const tokens = lib.tokenize("the model learns");
+  assert.equal(tokens[0].text, "the");
+  assert.equal(tokens[1].text, " model");
+  assert.equal(tokens[2].text, " learn");
+});
+
+test("the toy vocabulary has no duplicate pieces", () => {
+  assert.equal(new Set(lib.VOCAB).size, lib.VOCAB.length);
+});
+
 test("displayToken makes spaces visible", () => {
   assert.equal(lib.displayToken(" the"), "\u00b7the");
   assert.equal(lib.displayToken("a\nb"), "a\u21b5b");
@@ -252,10 +263,10 @@ test("prepareQuizAttempt keeps no answer position above 40% (14 questions)", () 
   assert.deepEqual(lib.prepareQuizAttempt([], lib.mulberry32(1)), []);
 });
 
-test("the question bank in index.html prepares to a balanced attempt", () => {
+test("the question bank in guide.html prepares to a balanced attempt", () => {
   const fs = require("node:fs");
   const path = require("node:path");
-  const html = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
+  const html = fs.readFileSync(path.join(__dirname, "..", "guide.html"), "utf8");
   const match = html.match(/<script type="application\/json" class="quiz-data">([\s\S]*?)<\/script>/);
   assert.ok(match, "quiz-data block found");
   const bank = lib.normalizeQuestions(JSON.parse(match[1]));

@@ -1,0 +1,751 @@
+/* Scene 06 - How models learn. Scoped under [data-scene="training"].
+   The panel stays black in both themes (the night-lab instrument panel);
+   colours come from the shared tokens with fallbacks. */
+
+[data-scene="training"] {
+  --tr-blue: var(--blue, #3b5cf6);
+  --tr-panel-blue: var(--panel-blue, #6b8fff);
+  color: var(--ink, #161616);
+  font-family: var(--font-sans, Inter, ui-sans-serif, system-ui, sans-serif);
+}
+
+[data-scene="training"] .tr-sr-only {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ------------------------------------------------------------------ *
+   Hero (the one h1 for this scene; the shell owns the page chrome)
+   ------------------------------------------------------------------ */
+
+[data-scene="training"] .tr-hero {
+  margin-bottom: 36px;
+}
+
+[data-scene="training"] .tr-hero h1 {
+  max-width: 100%;
+  margin: 0 0 20px;
+  color: var(--ink, #161616);
+  font-family: var(--font-mono, ui-monospace, "SF Mono", Menlo, Consolas, monospace);
+  font-size: clamp(2.45rem, 4.02vw, 3.62rem);
+  font-weight: 400;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+
+[data-scene="training"] .tr-lede {
+  max-width: 780px;
+  margin: 0;
+  color: var(--muted, #6b6b6b);
+  font-size: 18px;
+  line-height: 1.4;
+}
+
+[data-scene="training"] .tr-lede strong {
+  color: var(--ink, #161616);
+}
+
+/* ------------------------------------------------------------------ *
+   Panel
+   ------------------------------------------------------------------ */
+
+[data-scene="training"] .tr-panel {
+  padding: 24px 30px 20px;
+  border: 1px solid var(--panel-line, #2e2e2e);
+  background: var(--panel, #161616);
+  color: var(--panel-ink, #fafafa);
+}
+
+[data-scene="training"] .tr-panel-bar {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  margin-bottom: 12px;
+}
+
+[data-scene="training"] .tr-corpus-label {
+  margin: 0;
+  color: var(--panel-muted, #8f8f8f);
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 11px;
+  font-weight: 650;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+[data-scene="training"] .tr-panel-tag {
+  color: var(--panel-muted, #8f8f8f);
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 12px;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+[data-scene="training"] .tr-corpus {
+  margin: 0 0 20px;
+  padding: 14px 16px;
+  border: 1px solid var(--panel-line, #2e2e2e);
+  color: var(--panel-muted, #8f8f8f);
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 13.5px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+/* Loop strip ---------------------------------------------------------- */
+
+[data-scene="training"] .tr-loop {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin: 0 0 24px;
+  padding: 0;
+  list-style: none;
+}
+
+[data-scene="training"] .tr-stage {
+  min-width: 0;
+  padding: 12px 14px;
+  border: 1px solid var(--panel-line, #2e2e2e);
+  transition: border-color 160ms ease, background 160ms ease;
+}
+
+[data-scene="training"] .tr-stage strong {
+  display: block;
+  margin-bottom: 3px;
+  color: var(--panel-ink, #fafafa);
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+[data-scene="training"] .tr-stage span {
+  color: var(--panel-muted, #8f8f8f);
+  font-size: 12.5px;
+  line-height: 1.45;
+}
+
+[data-scene="training"] .tr-stage.is-active {
+  border: 2px solid var(--tr-panel-blue);
+  background: rgba(107, 143, 255, 0.14);
+  /* Compensate for the thicker border so the strip does not jump. */
+  padding: 11px 13px;
+}
+
+[data-scene="training"] .tr-stage.is-active strong {
+  color: var(--tr-panel-blue);
+}
+
+/* Main: readout + curve ----------------------------------------------- */
+
+[data-scene="training"] .tr-main {
+  display: grid;
+  grid-template-columns: minmax(240px, 1fr) minmax(0, 1.6fr);
+  gap: 24px 36px;
+  align-items: start;
+  min-width: 0;
+  padding-bottom: 22px;
+  border-bottom: 1px solid var(--panel-line, #2e2e2e);
+}
+
+[data-scene="training"] .tr-readout-label {
+  margin: 0 0 4px;
+  color: var(--panel-muted, #8f8f8f);
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 11px;
+  font-weight: 650;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+[data-scene="training"] .tr-loss-value {
+  margin: 0;
+  color: var(--tr-panel-blue);
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: clamp(64px, 9vw, 96px);
+  font-weight: 700;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+[data-scene="training"] .tr-loss-value::after {
+  content: "\00a0 bits";
+  font-size: 0.22em;
+  font-weight: 500;
+  color: var(--panel-muted, #8f8f8f);
+}
+
+[data-scene="training"] .tr-readout-sub {
+  margin: 8px 0 18px;
+  color: var(--panel-muted, #8f8f8f);
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+[data-scene="training"] .tr-steps {
+  margin: 0 0 16px;
+  color: var(--panel-ink, #fafafa);
+  font-size: 15px;
+}
+
+[data-scene="training"] .tr-steps-value {
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 20px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+[data-scene="training"] .tr-steps-note {
+  color: var(--panel-muted, #8f8f8f);
+  font-size: 12.5px;
+}
+
+[data-scene="training"] .tr-meter-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+
+[data-scene="training"] .tr-meter-caption {
+  color: var(--panel-muted, #8f8f8f);
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 10.5px;
+  font-weight: 650;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+[data-scene="training"] .tr-meter {
+  flex: 1;
+  min-width: 0;
+  height: 10px;
+  border: 1px solid var(--panel-line, #2e2e2e);
+  background: rgba(250, 250, 250, 0.04);
+  overflow: hidden;
+}
+
+[data-scene="training"] .tr-meter > span {
+  display: block;
+  height: 100%;
+  width: 0;
+  background: var(--tr-panel-blue);
+  transition: width 300ms ease;
+}
+
+[data-scene="training"] .tr-meter-value {
+  color: var(--panel-ink, #fafafa);
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+[data-scene="training"] .tr-meter-note {
+  margin: 0;
+  color: var(--panel-muted, #8f8f8f);
+  font-size: 12px;
+  line-height: 1.55;
+}
+
+/* Curve --------------------------------------------------------------- */
+
+[data-scene="training"] .tr-curve-wrap {
+  min-width: 0;
+}
+
+[data-scene="training"] .tr-curve-label {
+  margin: 0 0 8px;
+  color: var(--panel-muted, #8f8f8f);
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 11px;
+  font-weight: 650;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+[data-scene="training"] .tr-curve-box {
+  min-width: 0;
+}
+
+[data-scene="training"] .tr-curve {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+[data-scene="training"] .tr-curve-caption {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 16px;
+  margin: 8px 0 0;
+  color: var(--panel-muted, #8f8f8f);
+  font-size: 12.5px;
+}
+
+[data-scene="training"] .tr-curve-caption [data-curve-now] {
+  color: var(--tr-panel-blue);
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Actions ------------------------------------------------------------- */
+
+[data-scene="training"] .tr-actions {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  gap: 14px 32px;
+  align-items: start;
+  margin-top: 20px;
+}
+
+[data-scene="training"] .tr-btn-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+[data-scene="training"] .tr-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 42px;
+  padding: 10px 18px;
+  border: 1px solid var(--panel-line, #2e2e2e);
+  background: transparent;
+  color: var(--panel-ink, #fafafa);
+  font-family: var(--font-sans, Inter, ui-sans-serif, system-ui, sans-serif);
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: border-color 150ms ease, color 150ms ease, background 150ms ease;
+}
+
+[data-scene="training"] .tr-btn:hover,
+[data-scene="training"] .tr-btn:focus-visible {
+  border-color: var(--tr-panel-blue);
+  color: var(--tr-panel-blue);
+}
+
+[data-scene="training"] .tr-btn--primary {
+  border-color: var(--tr-panel-blue);
+  background: var(--tr-panel-blue);
+  color: #0c0c0c;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+[data-scene="training"] .tr-btn--primary:hover,
+[data-scene="training"] .tr-btn--primary:focus-visible {
+  border-color: var(--panel-ink, #fafafa);
+  background: var(--panel-ink, #fafafa);
+  color: #0c0c0c;
+}
+
+[data-scene="training"] .tr-btn--small {
+  min-height: 38px;
+  padding: 8px 13px;
+  font-size: 13px;
+}
+
+[data-scene="training"] .tr-btn:focus-visible,
+[data-scene="training"] .tr-fineprint-btn:focus-visible,
+[data-scene="training"] .tr-sheet-close:focus-visible {
+  outline: 2px solid var(--tr-panel-blue);
+  outline-offset: 2px;
+}
+
+[data-scene="training"] .tr-honest-note {
+  margin: 0;
+  color: var(--panel-muted, #8f8f8f);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+[data-scene="training"] .tr-honest-note strong,
+[data-scene="training"] .tr-honest-note em {
+  color: var(--panel-ink, #fafafa);
+}
+
+/* Samples ------------------------------------------------------------- */
+
+[data-scene="training"] .tr-samples {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 16px;
+  margin-top: 20px;
+  padding-top: 20px;
+  border-top: 1px solid var(--panel-line, #2e2e2e);
+}
+
+[data-scene="training"] .tr-sample-panel {
+  min-width: 0;
+  padding: 14px 16px;
+  border: 1px solid var(--panel-line, #2e2e2e);
+}
+
+[data-scene="training"] .tr-sample-title {
+  margin: 0 0 4px;
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 12px;
+  font-weight: 650;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--panel-ink, #fafafa);
+}
+
+[data-scene="training"] .tr-sample-now {
+  color: var(--tr-panel-blue);
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+[data-scene="training"] .tr-sample-sub {
+  margin: 0 0 10px;
+  color: var(--panel-muted, #8f8f8f);
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+
+[data-scene="training"] .tr-sample {
+  margin: 0;
+  color: var(--panel-ink, #fafafa);
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 13.5px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+[data-scene="training"] .tr-sample--before {
+  color: var(--panel-muted, #8f8f8f);
+}
+
+/* Meta row under the panel ------------------------------------------ */
+
+[data-scene="training"] .tr-meta {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px 28px;
+  padding-top: 18px;
+}
+
+[data-scene="training"] .tr-caption {
+  flex: 1 1 320px;
+  max-width: 68ch;
+  margin: 0;
+  color: var(--muted, #6b6b6b);
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+[data-scene="training"] .tr-fineprint-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  flex: none;
+  min-height: 38px;
+  padding: 9px 15px;
+  border: 1px solid var(--button-bg, #161616);
+  background: var(--button-bg, #161616);
+  color: var(--button-ink, #fafafa);
+  font-family: var(--font-sans, Inter, ui-sans-serif, system-ui, sans-serif);
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 150ms ease, border-color 150ms ease, color 150ms ease;
+}
+
+[data-scene="training"] .tr-fineprint-btn:hover,
+[data-scene="training"] .tr-fineprint-btn:focus-visible {
+  border-color: var(--tr-blue);
+  background: var(--tr-blue);
+  color: #ffffff;
+  outline-color: var(--tr-blue);
+}
+
+[data-scene="training"] .tr-fineprint-mark {
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 15px;
+  line-height: 1;
+}
+
+/* Fine-print dialog --------------------------------------------------- */
+
+[data-scene="training"] .tr-dialog {
+  position: fixed;
+  inset: 0 0 0 auto;
+  display: none;
+  flex-direction: column;
+  width: min(600px, 100%);
+  max-width: none;
+  height: 100vh;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-left: 1px solid var(--line, #e0e0e0);
+  background: var(--bg-raised, #ffffff);
+  color: var(--ink, #161616);
+}
+
+[data-scene="training"] .tr-dialog[open] {
+  display: flex;
+  animation: tr-sheet-in 220ms ease both;
+}
+
+[data-scene="training"] .tr-dialog::backdrop {
+  background: rgba(0, 0, 0, 0.42);
+}
+
+@keyframes tr-sheet-in {
+  from { opacity: 0; transform: translateX(16px); }
+  to { opacity: 1; transform: none; }
+}
+
+[data-scene="training"] .tr-sheet-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  flex: none;
+  padding: 18px 24px;
+  border-bottom: 1px solid var(--line, #e0e0e0);
+}
+
+[data-scene="training"] .tr-sheet-kicker {
+  margin: 0;
+  color: var(--muted, #6b6b6b);
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 11px;
+  line-height: 1.4;
+}
+
+[data-scene="training"] .tr-sheet-close {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+  min-height: 36px;
+  padding: 8px 11px;
+  border: 1px solid var(--line, #e0e0e0);
+  background: transparent;
+  color: var(--ink, #161616);
+  font-family: var(--font-sans, Inter, ui-sans-serif, system-ui, sans-serif);
+  font-size: 13px;
+  cursor: pointer;
+}
+
+[data-scene="training"] .tr-sheet-close:hover,
+[data-scene="training"] .tr-sheet-close:focus-visible {
+  border-color: var(--tr-blue);
+}
+
+[data-scene="training"] .tr-sheet-close span {
+  color: var(--tr-blue);
+  font-size: 15px;
+  line-height: 1;
+}
+
+[data-scene="training"] .tr-sheet-scroll {
+  flex: 1;
+  padding: 30px 32px 48px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line, #e0e0e0) transparent;
+}
+
+[data-scene="training"] .tr-sheet-scroll:focus-visible {
+  outline: 2px solid var(--tr-blue);
+  outline-offset: -2px;
+}
+
+[data-scene="training"] .tr-sheet-scroll h2 {
+  max-width: 20ch;
+  margin: 0 0 14px;
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: clamp(1.7rem, 2.5vw, 2.1rem);
+  font-weight: 400;
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+}
+
+[data-scene="training"] .tr-sheet-lede {
+  max-width: 48ch;
+  margin: 0 0 28px;
+  color: var(--muted, #6b6b6b);
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+[data-scene="training"] .tr-deep-section {
+  padding-top: 22px;
+  border-top: 1px solid var(--line, #e0e0e0);
+}
+
+[data-scene="training"] .tr-deep-section + .tr-deep-section {
+  margin-top: 24px;
+}
+
+[data-scene="training"] .tr-deep-section h3 {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin: 0 0 8px;
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.5;
+}
+
+[data-scene="training"] .tr-deep-section h3 span {
+  color: var(--tr-blue);
+  font-size: 12px;
+}
+
+[data-scene="training"] .tr-deep-section p {
+  margin: 0 0 12px;
+  color: var(--muted, #6b6b6b);
+  font-size: 15px;
+  line-height: 1.7;
+}
+
+[data-scene="training"] .tr-deep-section p:last-child {
+  margin-bottom: 0;
+}
+
+[data-scene="training"] .tr-deep-section strong {
+  color: var(--ink, #161616);
+  font-weight: 600;
+}
+
+[data-scene="training"] .tr-deep-key {
+  margin: 30px 0 0;
+  padding: 4px 0 4px 18px;
+  border-left: 2px solid var(--tr-blue);
+  color: var(--ink, #161616);
+  font-size: 15px;
+  line-height: 1.65;
+}
+
+[data-scene="training"] .tr-deep-key-label {
+  display: block;
+  margin-bottom: 6px;
+  color: var(--tr-blue);
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 11px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+/* Responsive ---------------------------------------------------------- */
+
+@media (max-width: 900px) {
+  [data-scene="training"] .tr-main {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  [data-scene="training"] .tr-actions {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 640px) {
+  [data-scene="training"] .tr-hero {
+    margin-bottom: 28px;
+  }
+
+  [data-scene="training"] .tr-hero h1 {
+    margin-bottom: 16px;
+    font-size: clamp(2.45rem, 10.1vw, 3rem);
+  }
+
+  [data-scene="training"] .tr-lede {
+    font-size: 16px;
+    line-height: 1.45;
+  }
+
+  [data-scene="training"] .tr-panel {
+    padding: 18px 16px 16px;
+  }
+
+  [data-scene="training"] .tr-loop {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+
+  [data-scene="training"] .tr-stage strong,
+  [data-scene="training"] .tr-stage span {
+    display: inline;
+  }
+
+  [data-scene="training"] .tr-stage span::before {
+    content: " \2014\00a0";
+  }
+
+  [data-scene="training"] .tr-samples {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  [data-scene="training"] .tr-btn--primary {
+    flex: 1 1 100%;
+  }
+
+  [data-scene="training"] .tr-sheet-head {
+    padding: 15px 18px;
+  }
+
+  [data-scene="training"] .tr-sheet-scroll {
+    padding: 24px 20px 40px;
+  }
+
+  [data-scene="training"] .tr-sheet-scroll h2 {
+    font-size: 1.8rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-scene="training"] .tr-meter > span,
+  [data-scene="training"] .tr-stage,
+  [data-scene="training"] .tr-dialog[open] {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+@media (forced-colors: active) {
+  [data-scene="training"] .tr-panel,
+  [data-scene="training"] .tr-corpus,
+  [data-scene="training"] .tr-stage,
+  [data-scene="training"] .tr-sample-panel,
+  [data-scene="training"] .tr-btn,
+  [data-scene="training"] .tr-fineprint-btn,
+  [data-scene="training"] .tr-sheet-close {
+    border: 1px solid ButtonText;
+  }
+
+  [data-scene="training"] .tr-stage.is-active {
+    outline: 2px solid Highlight;
+  }
+
+  [data-scene="training"] .tr-meter > span {
+    forced-color-adjust: none;
+  }
+}

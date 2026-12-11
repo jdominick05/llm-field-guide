@@ -160,7 +160,16 @@
     "e", "r", "n", "o", "i", "l", "c", "d", "m", "p", "u", "g", "h", "y",
     "f", "b", "w", "k", "v", "x", "z", "j", "q",
     "0", "1", "2", "3", "4", "5", "6", "7", "8", "9",
-    ".", ",", "!", "?", ":", ";", "'", "\"", "(", ")", "-", "\n"
+    ".", ",", "!", "?", ":", ";", "'", "\"", "(", ")", "-", "\n",
+    /* Bare forms of the common words above. Real vocabularies usually carry
+       both " the" and "the"; the toy should too, so a sentence can start with
+       a common word instead of shattering into single letters. */
+    "the", "and", "of", "to", "is", "that", "it", "for", "you",
+    "was", "with", "as", "on", "are", "this", "be", "by", "not", "or",
+    "from", "at", "an", "they", "which", "can", "we", "language", "model",
+    "token", "text", "word", "learn", "pattern", "predict", "next", "prob",
+    "ability", "attention", "layer", "train", "data", "human", "machine",
+    "system", "context", "memory", "compute", "a", "s", "t"
   ];
 
   var VOCAB_INDEX = (function () {

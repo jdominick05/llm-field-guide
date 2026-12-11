@@ -1,0 +1,776 @@
+/* ==================================================================
+   Scene 02 / Tokens. Promoted from preview/night-lab.css with the
+   prototype's page shell (sidebar, mobile bar, theme controls, scene
+   index, pager) stripped out: the foundation shell owns that chrome.
+   Every selector is scoped under [data-scene="tokens"], colours come
+   from the shared variables with prototype-matching fallbacks, and
+   the interaction keeps its black instrument panel in both themes.
+   ================================================================== */
+
+[data-scene="tokens"] {
+  --tokens-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+
+  display: block;
+  width: 100%;
+  max-width: 1150px;
+  margin: 0 auto;
+  color: var(--ink, #161616);
+  font-family: var(--font-sans, Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif);
+  font-size: 16px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+[data-scene="tokens"],
+[data-scene="tokens"] *,
+[data-scene="tokens"] *::before,
+[data-scene="tokens"] *::after {
+  box-sizing: border-box;
+}
+
+[data-scene="tokens"] ::selection {
+  background: rgba(59, 92, 246, 0.25);
+  color: inherit;
+}
+
+[data-scene="tokens"] button {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: inherit;
+  cursor: pointer;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+[data-scene="tokens"] :focus-visible {
+  outline: 2px solid var(--blue, #3b5cf6);
+  outline-offset: 2px;
+}
+
+[data-scene="tokens"] .tokens-sr-only {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ------------------------------------------------------------------
+   Hero (scene content; the shell owns the page title chrome)
+   ------------------------------------------------------------------ */
+
+[data-scene="tokens"] .tokens-hero {
+  margin-bottom: 36px;
+}
+
+[data-scene="tokens"] .tokens-hero-title {
+  max-width: 100%;
+  margin: 0 0 20px;
+  color: var(--ink, #161616);
+  font-family: var(--font-mono, ui-monospace, "SF Mono", "Cascadia Code", "Roboto Mono", Menlo, Consolas, "Liberation Mono", "DejaVu Sans Mono", monospace);
+  font-size: clamp(2.45rem, 4.02vw, 3.62rem);
+  font-weight: 400;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+
+[data-scene="tokens"] .tokens-lede {
+  max-width: 780px;
+  margin: 0;
+  color: var(--muted, #6b6b6b);
+  font-size: 18px;
+  line-height: 1.4;
+}
+
+/* ------------------------------------------------------------------
+   The interaction: a black instrument panel in both themes
+   ------------------------------------------------------------------ */
+
+[data-scene="tokens"] .tokens-lab {
+  padding: 24px 30px 20px;
+  border: 1px solid var(--panel-line, #2e2e2e);
+  background: var(--panel, #161616);
+  color: var(--panel-ink, #fafafa);
+}
+
+[data-scene="tokens"] .tokens-lab-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 20px;
+  color: var(--panel-muted, #8f8f8f);
+  font-family: var(--font-mono, ui-monospace, "SF Mono", "Cascadia Code", "Roboto Mono", Menlo, Consolas, "Liberation Mono", "DejaVu Sans Mono", monospace);
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+[data-scene="tokens"] .tokens-lab-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+}
+
+[data-scene="tokens"] .tokens-live-dot {
+  width: 6px;
+  height: 6px;
+  background: var(--panel-blue, #6b8fff);
+}
+
+[data-scene="tokens"] .tokens-input {
+  display: block;
+  width: 100%;
+  min-height: 2.8em;
+  max-height: 10em;
+  margin: 0;
+  padding: 0 0 16px;
+  border: 0;
+  border-bottom: 1px solid var(--panel-line, #2e2e2e);
+  border-radius: 0;
+  background: transparent;
+  color: var(--panel-ink, #fafafa);
+  caret-color: var(--panel-blue, #6b8fff);
+  font-family: var(--font-mono, ui-monospace, "SF Mono", "Cascadia Code", "Roboto Mono", Menlo, Consolas, "Liberation Mono", "DejaVu Sans Mono", monospace);
+  font-size: 18px;
+  font-weight: 400;
+  line-height: 1.5;
+  letter-spacing: -0.01em;
+  resize: none;
+  overflow-y: auto;
+  transition: border-color 150ms var(--tokens-ease);
+}
+
+[data-scene="tokens"] .tokens-input:focus {
+  border-bottom-color: var(--panel-blue, #6b8fff);
+  outline: none;
+}
+
+[data-scene="tokens"] .tokens-input:focus-visible {
+  outline: 2px solid var(--panel-blue, #6b8fff);
+  outline-offset: 5px;
+}
+
+[data-scene="tokens"] .tokens-input::placeholder {
+  color: var(--panel-muted, #8f8f8f);
+}
+
+[data-scene="tokens"] .tokens-readout {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 20px 0 10px;
+  color: var(--panel-muted, #8f8f8f);
+  font-family: var(--font-mono, ui-monospace, "SF Mono", "Cascadia Code", "Roboto Mono", Menlo, Consolas, "Liberation Mono", "DejaVu Sans Mono", monospace);
+  font-size: 11px;
+  line-height: 1.4;
+}
+
+[data-scene="tokens"] .tokens-readout-rule {
+  flex: 1;
+  height: 1px;
+  background: var(--panel-line, #2e2e2e);
+}
+
+[data-scene="tokens"] .tokens-readout-count {
+  color: var(--panel-blue, #6b8fff);
+  white-space: nowrap;
+}
+
+[data-scene="tokens"] .tokens-pieces {
+  display: flex;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  gap: 6px;
+  min-height: 120px;
+  max-height: 300px;
+  padding: 2px 3px 4px 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--panel-muted, #8f8f8f) transparent;
+}
+
+[data-scene="tokens"] .tokens-pieces::-webkit-scrollbar { width: 5px; }
+[data-scene="tokens"] .tokens-pieces::-webkit-scrollbar-track { background: transparent; }
+[data-scene="tokens"] .tokens-pieces::-webkit-scrollbar-thumb { background: var(--panel-muted, #8f8f8f); }
+
+[data-scene="tokens"] .tokens-empty {
+  margin: 0;
+  padding: 8px 0;
+  color: var(--panel-muted, #8f8f8f);
+  font-family: var(--font-mono, ui-monospace, "SF Mono", "Cascadia Code", "Roboto Mono", Menlo, Consolas, "Liberation Mono", "DejaVu Sans Mono", monospace);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+[data-scene="tokens"] .token-chip {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  min-width: 42px;
+  padding: 10px 9px 8px;
+  border: 1px solid var(--panel-line, #2e2e2e);
+  background: transparent;
+  color: var(--panel-ink, #fafafa);
+  font-family: var(--font-mono, ui-monospace, "SF Mono", "Cascadia Code", "Roboto Mono", Menlo, Consolas, "Liberation Mono", "DejaVu Sans Mono", monospace);
+  transition: border-color 140ms var(--tokens-ease), background 140ms var(--tokens-ease);
+}
+
+[data-scene="tokens"] .token-chip:hover,
+[data-scene="tokens"] .token-chip.is-active {
+  border-color: var(--panel-blue, #6b8fff);
+  background: rgba(107, 143, 255, 0.1);
+}
+
+/* Pinned is more than the hover/active tint: an inner ring marks it too,
+   so the state is not carried by colour alone. */
+[data-scene="tokens"] .token-chip.is-pinned {
+  border-color: var(--panel-blue, #6b8fff);
+  background: rgba(107, 143, 255, 0.22);
+  box-shadow: inset 0 0 0 1px var(--panel-blue, #6b8fff);
+}
+
+[data-scene="tokens"] .token-chip:focus-visible {
+  outline: 2px solid var(--panel-blue, #6b8fff);
+  outline-offset: 2px;
+  border-color: var(--panel-blue, #6b8fff);
+  background: rgba(107, 143, 255, 0.1);
+}
+
+[data-scene="tokens"] .token-chip-text {
+  max-width: 22ch;
+  overflow: hidden;
+  color: var(--panel-ink, #fafafa);
+  font-size: 16px;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  text-overflow: ellipsis;
+  white-space: pre;
+}
+
+[data-scene="tokens"] .token-chip-id {
+  color: var(--panel-muted, #8f8f8f);
+  font-size: 9px;
+  line-height: 1;
+  letter-spacing: 0.08em;
+  font-variant-numeric: tabular-nums;
+  transition: color 140ms var(--tokens-ease);
+}
+
+[data-scene="tokens"] .token-chip:hover .token-chip-id,
+[data-scene="tokens"] .token-chip.is-active .token-chip-id,
+[data-scene="tokens"] .token-chip.is-pinned .token-chip-id {
+  color: var(--panel-blue, #6b8fff);
+}
+
+[data-scene="tokens"] .tokens-pieces.is-fresh .token-chip {
+  animation: tokens-chip-in 180ms var(--tokens-ease) both;
+}
+
+@keyframes tokens-chip-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+[data-scene="tokens"] .tokens-inspector {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 9px;
+  min-height: 38px;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--panel-line, #2e2e2e);
+  color: var(--panel-muted, #8f8f8f);
+  font-family: var(--font-mono, ui-monospace, "SF Mono", "Cascadia Code", "Roboto Mono", Menlo, Consolas, "Liberation Mono", "DejaVu Sans Mono", monospace);
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+[data-scene="tokens"] .tokens-inspector-prompt { color: var(--panel-muted, #8f8f8f); }
+[data-scene="tokens"] .tokens-inspector-id { color: var(--panel-blue, #6b8fff); font-size: 13px; }
+[data-scene="tokens"] .tokens-inspector-piece { color: var(--panel-ink, #fafafa); font-size: 12px; }
+[data-scene="tokens"] .tokens-inspector-sep { color: var(--panel-muted, #8f8f8f); }
+[data-scene="tokens"] .tokens-inspector-note { color: var(--panel-muted, #8f8f8f); }
+
+/* ------------------------------------------------------------------
+   Scene meta, stats, actions
+   ------------------------------------------------------------------ */
+
+[data-scene="tokens"] .tokens-meta {
+  padding-top: 18px;
+}
+
+[data-scene="tokens"] .tokens-caption {
+  max-width: 760px;
+  margin: 0;
+  color: var(--muted, #6b6b6b);
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+[data-scene="tokens"] .tokens-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin: 18px 0 0;
+  padding: 18px 0 0;
+  border-top: 1px solid var(--line, #e0e0e0);
+}
+
+[data-scene="tokens"] .tokens-stat {
+  min-width: 0;
+  padding: 0 0 0 16px;
+  border-left: 1px solid var(--line, #e0e0e0);
+}
+
+[data-scene="tokens"] .tokens-stat:first-child {
+  padding-left: 0;
+  border-left: 0;
+}
+
+[data-scene="tokens"] .tokens-stat-num {
+  display: block;
+  margin: 0;
+  color: var(--ink, #161616);
+  font-family: var(--font-mono, ui-monospace, "SF Mono", "Cascadia Code", "Roboto Mono", Menlo, Consolas, "Liberation Mono", "DejaVu Sans Mono", monospace);
+  font-size: 24px;
+  font-weight: 400;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+[data-scene="tokens"] .tokens-stat--signal .tokens-stat-num {
+  color: var(--blue, #3b5cf6);
+}
+
+[data-scene="tokens"] .tokens-stat-label {
+  display: block;
+  margin: 5px 0 0;
+  color: var(--muted, #6b6b6b);
+  font-family: var(--font-mono, ui-monospace, "SF Mono", "Cascadia Code", "Roboto Mono", Menlo, Consolas, "Liberation Mono", "DejaVu Sans Mono", monospace);
+  font-size: 11px;
+  line-height: 1.4;
+}
+
+[data-scene="tokens"] .tokens-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  flex-wrap: wrap;
+  margin-top: 22px;
+  padding-top: 18px;
+  border-top: 1px solid var(--line, #e0e0e0);
+}
+
+[data-scene="tokens"] .tokens-presets {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 5px 16px;
+  min-width: 0;
+}
+
+[data-scene="tokens"] .tokens-presets-label {
+  margin-right: 2px;
+  color: var(--muted, #6b6b6b);
+  font-family: var(--font-mono, ui-monospace, "SF Mono", "Cascadia Code", "Roboto Mono", Menlo, Consolas, "Liberation Mono", "DejaVu Sans Mono", monospace);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+[data-scene="tokens"] .tokens-preset {
+  padding: 5px 0;
+  border-bottom: 1px solid transparent;
+  color: var(--muted, #6b6b6b);
+  font-family: var(--font-mono, ui-monospace, "SF Mono", "Cascadia Code", "Roboto Mono", Menlo, Consolas, "Liberation Mono", "DejaVu Sans Mono", monospace);
+  font-size: 13px;
+  line-height: 1.4;
+  transition: color 150ms var(--tokens-ease), border-color 150ms var(--tokens-ease);
+}
+
+[data-scene="tokens"] .tokens-preset:hover,
+[data-scene="tokens"] .tokens-preset:focus-visible {
+  color: var(--blue, #3b5cf6);
+  border-bottom-color: currentColor;
+}
+
+[data-scene="tokens"] .tokens-preset--muted {
+  color: var(--muted, #6b6b6b);
+}
+
+[data-scene="tokens"] .tokens-fineprint-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 36px;
+  padding: 0 14px;
+  border: 1px solid var(--button-bg, #161616);
+  background: var(--button-bg, #161616);
+  color: var(--button-ink, #fafafa);
+  font-family: var(--font-sans, Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.4;
+  text-decoration: none;
+  transition: background 150ms var(--tokens-ease), border-color 150ms var(--tokens-ease), color 150ms var(--tokens-ease);
+}
+
+[data-scene="tokens"] .tokens-fineprint-btn:hover,
+[data-scene="tokens"] .tokens-fineprint-btn:focus-visible {
+  border-color: var(--blue, #3b5cf6);
+  background: var(--blue, #3b5cf6);
+  color: #ffffff;
+}
+
+[data-scene="tokens"] .tokens-btn-mark {
+  font-family: var(--font-mono, ui-monospace, "SF Mono", "Cascadia Code", "Roboto Mono", Menlo, Consolas, "Liberation Mono", "DejaVu Sans Mono", monospace);
+  font-size: 15px;
+  line-height: 1;
+}
+
+/* ------------------------------------------------------------------
+   Fine-print dialog (the scene's own drawer)
+   ------------------------------------------------------------------ */
+
+[data-scene="tokens"] .tokens-sheet {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  color: var(--ink, #161616);
+  background: var(--bg-raised, #ffffff);
+}
+
+[data-scene="tokens"] .tokens-sheet::backdrop {
+  background: rgba(0, 0, 0, 0.42);
+}
+
+[data-scene="tokens"] .tokens-sheet[open] {
+  animation: tokens-sheet-in 200ms var(--tokens-ease) both;
+}
+
+@keyframes tokens-sheet-in {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: none; }
+}
+
+[data-scene="tokens"] .tokens-sheet-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  flex: none;
+  padding: 18px 24px;
+  border-bottom: 1px solid var(--line, #e0e0e0);
+}
+
+[data-scene="tokens"] .tokens-sheet-kicker {
+  margin: 0;
+  color: var(--muted, #6b6b6b);
+  font-family: var(--font-mono, ui-monospace, "SF Mono", "Cascadia Code", "Roboto Mono", Menlo, Consolas, "Liberation Mono", "DejaVu Sans Mono", monospace);
+  font-size: 11px;
+  line-height: 1.4;
+}
+
+[data-scene="tokens"] .tokens-sheet-close {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 34px;
+  padding: 7px 10px;
+  border: 1px solid var(--line, #e0e0e0);
+  color: var(--muted, #6b6b6b);
+  font-family: var(--font-mono, ui-monospace, "SF Mono", "Cascadia Code", "Roboto Mono", Menlo, Consolas, "Liberation Mono", "DejaVu Sans Mono", monospace);
+  font-size: 11px;
+  line-height: 1.4;
+  transition: border-color 150ms var(--tokens-ease), color 150ms var(--tokens-ease);
+}
+
+[data-scene="tokens"] .tokens-sheet-close:hover,
+[data-scene="tokens"] .tokens-sheet-close:focus-visible {
+  border-color: var(--blue, #3b5cf6);
+  color: var(--ink, #161616);
+}
+
+[data-scene="tokens"] .tokens-sheet-close span {
+  color: var(--blue, #3b5cf6);
+  font-size: 14px;
+  line-height: 1;
+}
+
+[data-scene="tokens"] .tokens-sheet--deep {
+  position: fixed;
+  inset: 0 0 0 auto;
+  display: none;
+  width: min(600px, 100%);
+  max-width: none;
+  height: 100vh;
+  height: 100dvh;
+  max-height: none;
+  border-left: 1px solid var(--line, #e0e0e0);
+  overflow: hidden;
+}
+
+[data-scene="tokens"] .tokens-sheet--deep[open] {
+  display: flex;
+  flex-direction: column;
+  animation: tokens-deep-in 220ms var(--tokens-ease) both;
+}
+
+@keyframes tokens-deep-in {
+  from { opacity: 0; transform: translateX(16px); }
+  to { opacity: 1; transform: none; }
+}
+
+[data-scene="tokens"] .tokens-sheet-scroll {
+  flex: 1;
+  padding: 30px 32px 48px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line, #e0e0e0) transparent;
+}
+
+[data-scene="tokens"] .tokens-sheet-title {
+  max-width: 18ch;
+  margin: 0 0 14px;
+  color: var(--ink, #161616);
+  font-family: var(--font-mono, ui-monospace, "SF Mono", "Cascadia Code", "Roboto Mono", Menlo, Consolas, "Liberation Mono", "DejaVu Sans Mono", monospace);
+  font-size: clamp(1.8rem, 2.5vw, 2.2rem);
+  font-weight: 400;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+}
+
+[data-scene="tokens"] .tokens-sheet-lede {
+  max-width: 48ch;
+  margin: 0 0 30px;
+  color: var(--muted, #6b6b6b);
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+[data-scene="tokens"] .tokens-deep-section {
+  padding-top: 22px;
+  border-top: 1px solid var(--line, #e0e0e0);
+}
+
+[data-scene="tokens"] .tokens-deep-section + .tokens-deep-section {
+  margin-top: 24px;
+}
+
+[data-scene="tokens"] .tokens-deep-section h3 {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin: 0 0 8px;
+  color: var(--ink, #161616);
+  font-family: var(--font-mono, ui-monospace, "SF Mono", "Cascadia Code", "Roboto Mono", Menlo, Consolas, "Liberation Mono", "DejaVu Sans Mono", monospace);
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.5;
+}
+
+[data-scene="tokens"] .tokens-deep-section h3 span {
+  color: var(--blue, #3b5cf6);
+  font-size: 12px;
+}
+
+[data-scene="tokens"] .tokens-deep-section p {
+  margin: 0;
+  color: var(--muted, #6b6b6b);
+  font-size: 15px;
+  line-height: 1.7;
+}
+
+[data-scene="tokens"] .tokens-deep-section strong {
+  color: var(--ink, #161616);
+  font-weight: 500;
+}
+
+[data-scene="tokens"] .tokens-deep-key {
+  margin: 30px 0 0;
+  padding: 16px 0 16px 18px;
+  border-left: 2px solid var(--blue, #3b5cf6);
+  color: var(--ink, #161616);
+  font-size: 15px;
+  line-height: 1.65;
+}
+
+[data-scene="tokens"] .tokens-deep-key-label {
+  display: block;
+  margin-bottom: 6px;
+  color: var(--blue, #3b5cf6);
+  font-family: var(--font-mono, ui-monospace, "SF Mono", "Cascadia Code", "Roboto Mono", Menlo, Consolas, "Liberation Mono", "DejaVu Sans Mono", monospace);
+  font-size: 11px;
+  line-height: 1.4;
+}
+
+[data-scene="tokens"] .tokens-deep-more {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 30px 0 0;
+  padding-top: 18px;
+  border-top: 1px solid var(--line, #e0e0e0);
+}
+
+[data-scene="tokens"] .tokens-deep-more a {
+  color: var(--blue, #3b5cf6);
+  font-family: var(--font-mono, ui-monospace, "SF Mono", "Cascadia Code", "Roboto Mono", Menlo, Consolas, "Liberation Mono", "DejaVu Sans Mono", monospace);
+  font-size: 13px;
+  line-height: 1.6;
+  text-decoration: none;
+}
+
+[data-scene="tokens"] .tokens-deep-more a:hover,
+[data-scene="tokens"] .tokens-deep-more a:focus-visible {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+[data-scene="tokens"] .tokens-deep-more a span {
+  color: inherit;
+}
+
+[data-scene="tokens"] .tokens-deep-footnote {
+  color: var(--muted, #6b6b6b);
+  font-family: var(--font-mono, ui-monospace, "SF Mono", "Cascadia Code", "Roboto Mono", Menlo, Consolas, "Liberation Mono", "DejaVu Sans Mono", monospace);
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+/* ------------------------------------------------------------------
+   Responsive (scene only; the shell owns the page breakpoints)
+   ------------------------------------------------------------------ */
+
+@media (max-width: 640px) {
+  [data-scene="tokens"] .tokens-hero {
+    margin-bottom: 28px;
+  }
+
+  [data-scene="tokens"] .tokens-hero-title {
+    margin-bottom: 16px;
+    font-size: clamp(2.45rem, 10.1vw, 3rem);
+  }
+
+  [data-scene="tokens"] .tokens-lede {
+    font-size: 16px;
+    line-height: 1.45;
+  }
+
+  [data-scene="tokens"] .tokens-lab {
+    padding: 18px 16px 16px;
+  }
+
+  [data-scene="tokens"] .tokens-lab-bar {
+    margin-bottom: 16px;
+    font-size: 11px;
+  }
+
+  [data-scene="tokens"] .tokens-input {
+    min-height: 3.1em;
+    max-height: 9em;
+    padding-bottom: 13px;
+    font-size: 16px;
+  }
+
+  [data-scene="tokens"] .tokens-readout {
+    margin-top: 16px;
+  }
+
+  [data-scene="tokens"] .tokens-pieces {
+    min-height: 140px;
+    max-height: 34vh;
+    gap: 5px;
+  }
+
+  [data-scene="tokens"] .token-chip {
+    min-width: 36px;
+    padding: 8px 7px 7px;
+    gap: 7px;
+  }
+
+  [data-scene="tokens"] .token-chip-text { font-size: 14px; }
+  [data-scene="tokens"] .token-chip-id { font-size: 8px; }
+
+  [data-scene="tokens"] .tokens-inspector {
+    min-height: 34px;
+    margin-top: 10px;
+    padding-top: 10px;
+    font-size: 10px;
+  }
+
+  [data-scene="tokens"] .tokens-inspector-id { font-size: 11px; }
+  [data-scene="tokens"] .tokens-inspector-piece { font-size: 10px; }
+
+  [data-scene="tokens"] .tokens-meta { padding-top: 16px; }
+  [data-scene="tokens"] .tokens-caption { font-size: 13px; }
+
+  [data-scene="tokens"] .tokens-stats {
+    grid-template-columns: 1fr 1fr;
+    row-gap: 16px;
+    margin-top: 16px;
+    padding-top: 16px;
+  }
+
+  [data-scene="tokens"] .tokens-stat { padding-left: 12px; }
+  [data-scene="tokens"] .tokens-stat:nth-child(3) { padding-left: 0; border-left: 0; }
+  [data-scene="tokens"] .tokens-stat:nth-child(n + 3) { padding-top: 14px; border-top: 1px solid var(--line, #e0e0e0); }
+  [data-scene="tokens"] .tokens-stat-num { font-size: 20px; }
+  [data-scene="tokens"] .tokens-stat-label { font-size: 10px; }
+
+  [data-scene="tokens"] .tokens-actions {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 18px;
+    margin-top: 18px;
+    padding-top: 16px;
+  }
+
+  [data-scene="tokens"] .tokens-presets { gap: 4px 14px; }
+  [data-scene="tokens"] .tokens-preset { font-size: 12px; }
+
+  [data-scene="tokens"] .tokens-sheet-head { padding: 15px 18px; }
+  [data-scene="tokens"] .tokens-sheet-scroll { padding: 24px 20px 40px; }
+  [data-scene="tokens"] .tokens-sheet-title { font-size: 1.9rem; }
+}
+
+@media (max-width: 380px) {
+  [data-scene="tokens"] .tokens-presets-label { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-scene="tokens"],
+  [data-scene="tokens"] *,
+  [data-scene="tokens"] *::before,
+  [data-scene="tokens"] *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+@media (forced-colors: active) {
+  [data-scene="tokens"] .tokens-fineprint-btn { border: 1px solid ButtonText; }
+
+  [data-scene="tokens"] .token-chip,
+  [data-scene="tokens"] .tokens-sheet-close { border: 1px solid ButtonText; }
+
+  [data-scene="tokens"] .token-chip.is-active { outline: 2px solid Highlight; }
+  [data-scene="tokens"] .token-chip.is-pinned { outline: 2px solid Highlight; }
+}
